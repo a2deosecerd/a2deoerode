@@ -1470,19 +1470,30 @@
     URL.revokeObjectURL(url);
   }
 
-  // 5. வரலாறு A4 PDF / அச்சு
+   // 5. வரலாறு A4 PDF / அச்சு (சரிசெய்யப்பட்டது)
   function generateHistoryPDF(officeNo) {
     const file = memoryFiles.find(f => f.officeNo === officeNo);
-    if (!file) return;
+    if (!file) {
+      alert("கோப்பின் விவரங்களைக் கண்டறிய முடியவில்லை!");
+      return;
+    }
+
+    let historyList = file.history;
+    if (typeof historyList === 'string') {
+      try { historyList = JSON.parse(historyList); } catch (e) { historyList = []; }
+    }
+    if (!Array.isArray(historyList) || historyList.length === 0) {
+      historyList = [{ stage: file.currentWith || "பதிவு செய்யப்பட்டது", date: formatTamilDate(file.officeDate), remark: file.subject || "கோப்பு பெறப்பட்டது" }];
+    }
 
     let historyRows = '';
-    (file.history || []).forEach((h, index) => {
+    historyList.forEach((h, index) => {
       historyRows += `
         <tr style="border-bottom: 1px solid #cbd5e1;">
           <td style="padding: 7px; text-align: center; font-weight: bold; width: 30px; border: 1px solid #cbd5e1; font-size: 0.78rem;">${index + 1}</td>
-          <td style="padding: 7px; width: 140px; border: 1px solid #cbd5e1; font-size: 0.76rem;">${h.date}</td>
-          <td style="padding: 7px; width: 165px; border: 1px solid #cbd5e1; font-weight: bold; color: #0c4a6e; font-size: 0.8rem;">${h.stage}</td>
-          <td style="padding: 7px; border: 1px solid #cbd5e1; font-size: 0.78rem; color: #334155;">${h.remark}</td>
+          <td style="padding: 7px; width: 140px; border: 1px solid #cbd5e1; font-size: 0.76rem;">${h.date || '-'}</td>
+          <td style="padding: 7px; width: 165px; border: 1px solid #cbd5e1; font-weight: bold; color: #0c4a6e; font-size: 0.8rem;">${h.stage || '-'}</td>
+          <td style="padding: 7px; border: 1px solid #cbd5e1; font-size: 0.78rem; color: #334155;">${h.remark || '-'}</td>
         </tr>
       `;
     });
@@ -1707,7 +1718,7 @@
     }, 250);
   }
 
-  function trackSingleFile() {
+    function trackSingleFile() {
     const schoolRegNo = document.getElementById('trackSchoolRegNo').value.trim();
     const resultDiv = document.getElementById('trackResult');
 
@@ -1716,7 +1727,7 @@
       return;
     }
 
-    const file = memoryFiles.find(f => f.schoolRegNo.toLowerCase() === schoolRegNo.toLowerCase() && f.schoolId === currentUser);
+    const file = memoryFiles.find(f => f.schoolRegNo && f.schoolRegNo.toLowerCase() === schoolRegNo.toLowerCase() && f.schoolId === currentUser);
 
     if (!file) {
       resultDiv.innerHTML = `<p style="color:red; margin-top:10px;">மன்னிக்கவும், இந்த பதிவேடு எண் கொண்ட கோப்பு உங்கள் பள்ளியில் இல்லை.</p>`;
@@ -1725,7 +1736,7 @@
 
     let badgeClass = file.status === 'முடிவுற்றது' ? 'badge-completed' : 'badge-pending';
     const stages = ["நிர்வாகி (Admin)", "கண்காணிப்பாளர்", "நேர்முக உதவியாளர் (PA)", "மாவட்டக் கல்வி அலுவலர் (DEO)"];
-    let currentIndex = stages.findIndex(s => file.currentWith.includes(s.split(' ')[0]));
+    let currentIndex = stages.findIndex(s => file.currentWith && file.currentWith.includes(s.split(' ')[0]));
     if(file.status === 'முடிவுற்றது') currentIndex = 4;
 
     resultDiv.innerHTML = `
@@ -1746,12 +1757,13 @@
         <p style="margin:3px 0;"><b>தற்போதைய நிலை:</b> <span class="badge ${badgeClass}">${file.status}</span></p>
         ${file.nextOffice ? `<p style="margin:4px 0; color:#16a34a; font-weight:bold;">➡ மேல் நடவடிக்கைக்காக அனுப்பப்பட்ட இடம்: ${file.nextOffice}</p>` : ''}
         <div style="margin-top:10px; display:flex; gap:8px;">
-          <button class="btn btn-sm btn-secondary" onclick="generateHistoryPDF('${file.officeNo}')">வரலாறு PDF பதிவிறக்கு</button>
+          <button class="btn btn-sm btn-secondary" onclick="generateHistoryPDF('${file.officeNo}')">📄 வரலாறு PDF திறக்க / அச்சிட</button>
           ${file.deoAttachment ? `<button class="btn btn-sm btn-secondary" onclick="viewAttachment('${file.officeNo}')">📎 DEO ஆணை பார்க்க</button>` : ''}
         </div>
       </div>
     `;
   }
+
 
   function toggleCharts() {
     const chartSec = document.getElementById('chartsSection');
