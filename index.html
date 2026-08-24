@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>மாவட்டக் கல்வி அலுவலகம் (இடைநிலை) ஈரோடு - கோப்பு கண்காணிப்பு தளம்</title>
+  <title>Eoffice DEO (SEC) ERODE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com">
   <link href="https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -224,6 +224,7 @@
     .badge-pending { background: #fef3c7; color: #92400e; }
     .badge-completed { background: #dcfce7; color: #166534; }
     .badge-rejected { background: #fee2e2; color: #991b1b; }
+    .badge-return { background: #fef08a; color: #854d0e; border: 1px solid #fde047; }
     .badge-cat { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; font-weight: 700; padding: 2px 7px; border-radius: 6px; font-size: 0.72rem; }
 
     .badge-sla-ok { background: #dcfce7; color: #166534; font-weight: 700; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; }
@@ -310,12 +311,12 @@
   <!-- உள்நுழைவு திரை -->
   <div id="loginSection" class="card login-card">
     <h2 style="text-align: center; margin-bottom: 6px;">🏛️ போர்ட்டல் உள்நுழைவு</h2>
-    <p style="text-align: center; color: #64748b; font-size: 0.88rem; margin-bottom: 20px;">உங்கள் பள்ளி அல்லது நிர்வாகக் கணக்கைத் தேர்ந்தெடுக்கவும்</p>
+    <p style="text-align: center; color: #64748b; font-size: 0.88rem; margin-bottom: 20px;">உங்கள் பள்ளி அல்லது பிரிவு எழுத்தர் கணக்கைத் தேர்ந்தெடுக்கவும்</p>
     
     <div class="form-group">
       <label>பயனர் தேர்வு (User Type):</label>
       <select id="userSelect" onchange="previewTheme(this.value)">
-        <option value="ADMIN">👑 நிர்வாகி (Admin) - பிரிவு அ2</option>
+        <option value="ADMIN">👑 பிரிவு எழுத்தர் (Section Assistant) - பிரிவு அ2</option>
         <option value="SCH_1">🏫 பெரியசாமி உயர்நிலைப்பள்ளி அம்மாபேட்டை</option>
         <option value="SCH_2">🏫 புனித செபஸ்தியார் உயர்நிலைப்பள்ளி நகலூர்</option>
         <option value="SCH_3">🏫 புனித மைக்கேல் மேல்நிலைப்பள்ளி, மைக்கேல்பாளையம்</option>
@@ -409,7 +410,7 @@
       <div id="trackResult"></div>
     </div>
 
-    <!-- புதிய மனு பதிவு (Admin Only) -->
+    <!-- புதிய மனு பதிவு (Section Assistant Only) -->
     <div id="adminEntryContainer" class="card" style="display: none; border-top: 4px solid var(--gov-blue);">
       <h3 style="color:var(--gov-blue);">+ புதிய கோரிக்கை மனு பதிவு (பிரிவு அ2)</h3>
       <form id="newRequestForm" onsubmit="addRequest(event)">
@@ -544,46 +545,28 @@
     <input type="hidden" id="modalOfficeNo">
     <div class="form-group">
       <label>கோப்பு நகர்வு (Forward To):</label>
-      <select id="modalCurrentWith" onchange="checkDeoSelection()">
-        <option value="நிர்வாகி (Admin)">நிர்வாகி (Admin)</option>
+      <select id="modalCurrentWith">
+        <option value="பிரிவு எழுத்தர் (Section Assistant)">பிரிவு எழுத்தர் (Section Assistant)</option>
         <option value="கண்காணிப்பாளர்">கண்காணிப்பாளர்</option>
         <option value="நேர்முக உதவியாளர் (PA)">நேர்முக உதவியாளர் (PA)</option>
         <option value="மாவட்டக் கல்வி அலுவலர் (DEO)">மாவட்டக் கல்வி அலுவலர் (DEO)</option>
+        <option value="முதன்மைக் கல்வி அலுவலர் (CEO)">முதன்மைக் கல்வி அலுவலர் (CEO)</option>
+        <option value="AG OFFICE">AG OFFICE</option>
       </select>
     </div>
     <div class="form-group">
       <label>கோப்பின் நிலை (Status):</label>
-      <select id="modalStatus" onchange="checkDeoSelection()">
+      <select id="modalStatus">
         <option value="பரிசீலனையில்">பரிசீலனையில் (In Progress)</option>
         <option value="முடிவுற்றது">முடிவுற்றது (Completed)</option>
+        <option value="Return">Return (திருப்பி அனுப்பப்பட்டது)</option>
         <option value="நிராகரிக்கப்பட்டது">நிராகரிக்கப்பட்டது (Rejected)</option>
       </select>
     </div>
 
-    <!-- DEO முடிவுற்றால் தோன்றும் மேல் நடவடிக்கை பகுதி -->
-    <div id="deoActionContainer" style="display:none; background:#f0fdf4; border:1px solid #bbf7d0; padding:12px; border-radius:8px; margin-bottom:14px;">
-      <div class="form-group">
-        <label>இக்கோப்பின் மீது மேல் நடவடிக்கை எடுக்க வேண்டுமா?</label>
-        <select id="modalNeedNextAction" onchange="toggleNextActionOffice(this.value)">
-          <option value="இல்லை">இல்லை (No)</option>
-          <option value="ஆம்">ஆம் (Yes)</option>
-        </select>
-      </div>
-
-      <div class="form-group" id="nextOfficeContainer" style="display:none;">
-        <label>கோப்பு எங்கு அனுப்பப்பட வேண்டும்?</label>
-        <select id="modalNextOffice">
-          <option value="SCHOOL">SCHOOL</option>
-          <option value="CEO OFFICE">CEO OFFICE</option>
-          <option value="AG OFFICE">AG OFFICE</option>
-          <option value="TREASURY OFFICE ERODE">TREASURY OFFICE ERODE</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label>DEO இறுதி ஆணை / கடித இணைப்பு (PDF / படம்):</label>
-        <input type="file" id="modalDeoAttachment" accept="image/*,application/pdf" style="padding:6px;">
-      </div>
+    <div class="form-group">
+      <label>இறுதி ஆணை / கடித இணைப்பு (PDF / படம்):</label>
+      <input type="file" id="modalDeoAttachment" accept="image/*,application/pdf" style="padding:6px;">
     </div>
 
     <div class="form-group">
@@ -607,7 +590,7 @@
   </div>
 </div>
 
-<!-- அறிவிப்புப் பலகை அமைக்கும் பாப்-அப் (Admin Notice Modal) -->
+<!-- அறிவிப்புப் பலகை அமைக்கும் பாப்-அப் (Notice Modal) -->
 <div id="noticeModal" class="modal">
   <div class="modal-content">
     <h3>📢 பொது அறிவிப்புப் பலகை மேலாண்மை</h3>
@@ -664,7 +647,7 @@
     <div class="form-group">
       <label>பயனர் தேர்வு:</label>
       <select id="pwdTargetUser">
-        <option value="ADMIN">நிர்வாகி (Admin)</option>
+        <option value="ADMIN">பிரிவு எழுத்தர் (Section Assistant)</option>
         <option value="SCH_1">பெரியசாமி உயர்நிலைப்பள்ளி அம்மாபேட்டை</option>
         <option value="SCH_2">புனித செபஸ்தியார் உயர்நிலைப்பள்ளி நகலூர்</option>
         <option value="SCH_3">புனித மைக்கேல் மேல்நிலைப்பள்ளி, மைக்கேல்பாளையம்</option>
@@ -686,7 +669,7 @@
 
 <script>
   // 👇 இங்கே உங்கள் கூகுள் ஷீட் வெப் ஆப் URL-ஐ சரிபார்க்கவும் 👇
-  const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzxNaAqSL5EcT6LmkTluHx_s7_SJrN3PzsRW47aDIEts6Vp7WJQtXh6BjaOD0WhlZmUdg/exec";
+  const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbz0ESOiGN89aUz6hH_PBY0kRoD5UrrIBIeHKNNABV53XZTr_OhUS6JhmpFVLpaH90874w/exec";
 
   const DEFAULT_NOTICE = {
     date: new Date().toISOString().slice(0, 10),
@@ -729,7 +712,7 @@
   }
 
   function getNoticeBoardData() {
-    return JSON.parse(localStorage.getItem('system_notice_v2')) || DEFAULT_NOTICE;
+    return JSON.parse(localStorage.getItem('system_notice_v3')) || DEFAULT_NOTICE;
   }
 
   function renderNoticeBoard(noticeData) {
@@ -757,7 +740,7 @@
       return;
     }
     const notice = { date: date || new Date().toISOString().slice(0, 10), content };
-    localStorage.setItem('system_notice_v2', JSON.stringify(notice));
+    localStorage.setItem('system_notice_v3', JSON.stringify(notice));
     renderNoticeBoard(notice);
     
     document.getElementById('publishNoticeBtn').innerText = "வெளியிடப்படுகிறது...";
@@ -814,10 +797,10 @@
   let memoryFiles = [];
 
   function previewTheme(userKey) { document.body.className = `theme-${userKey}`; }
-  function getPasswords() { return JSON.parse(localStorage.getItem('system_passwords_v7')) || DEFAULT_PASSWORDS; }
-  function getContacts() { return JSON.parse(localStorage.getItem('system_contacts_v7')) || DEFAULT_CONTACTS; }
-  function getLocalFiles() { return JSON.parse(localStorage.getItem('school_office_files_v7')) || []; }
-  function saveLocalFiles(files) { localStorage.setItem('school_office_files_v7', JSON.stringify(files)); }
+  function getPasswords() { return JSON.parse(localStorage.getItem('system_passwords_v8')) || DEFAULT_PASSWORDS; }
+  function getContacts() { return JSON.parse(localStorage.getItem('system_contacts_v8')) || DEFAULT_CONTACTS; }
+  function getLocalFiles() { return JSON.parse(localStorage.getItem('school_office_files_v8')) || []; }
+  function saveLocalFiles(files) { localStorage.setItem('school_office_files_v8', JSON.stringify(files)); }
 
   function login() {
     const user = document.getElementById('userSelect').value;
@@ -847,7 +830,7 @@
 
   function setupDashboard() {
     const isAdmin = currentUser === 'ADMIN';
-    document.getElementById('currentUserHeading').innerText = isAdmin ? "நிர்வாகி மேலாண்மை (பிரிவு : அ2)" : SCHOOL_NAMES[currentUser];
+    document.getElementById('currentUserHeading').innerText = isAdmin ? "பிரிவு எழுத்தர் மேலாண்மை (பிரிவு : அ2)" : SCHOOL_NAMES[currentUser];
     document.getElementById('userRoleText').innerText = isAdmin ? "உதவியாளர் : து.சதீஷ்குமார் | நேரலை கிளவுட் தளம்" : "பள்ளி பயனர் பிரிவு";
     
     document.getElementById('adminNoticeAction').style.display = isAdmin ? 'block' : 'none';
@@ -885,7 +868,7 @@
       const resData = await response.json();
       
       if (resData.notice) {
-        localStorage.setItem('system_notice_v2', JSON.stringify(resData.notice));
+        localStorage.setItem('system_notice_v3', JSON.stringify(resData.notice));
         renderNoticeBoard(resData.notice);
       }
 
@@ -944,7 +927,6 @@
 
     let accessibleFiles = isAdmin ? allFiles : allFiles.filter(f => f.schoolId === currentUser);
 
-    // சமீபத்தில் பதிவு செய்த கோப்புகள் மேலே வரும்படி தலைகீழ் வரிசை (Latest Date First)
     accessibleFiles.sort((a, b) => {
       if (b.isPinned !== a.isPinned) return (b.isPinned ? 1 : 0) - (a.isPinned ? 1 : 0);
       return new Date(b.officeDate || 0) - new Date(a.officeDate || 0);
@@ -993,6 +975,7 @@
       let badgeClass = 'badge-pending';
       if (file.status === 'முடிவுற்றது') badgeClass = 'badge-completed';
       if (file.status === 'நிராகரிக்கப்பட்டது') badgeClass = 'badge-rejected';
+      if (file.status === 'Return') badgeClass = 'badge-return';
 
       const days = calculateDaysPending(file.officeDate);
       const sla = parseInt(file.slaDays) || 15;
@@ -1002,6 +985,9 @@
       if (remainingDays <= 3 && remainingDays >= 0) slaBadge = `<span class="badge-sla-warn">⚠️ அவசரம் (${remainingDays} நாள்)</span>`;
       if (remainingDays < 0) slaBadge = `<span class="badge-sla-overdue">🚨 காலாவதி (${Math.abs(remainingDays)} நாள் தாமதம்)</span>`;
       if (file.status === 'முடிவுற்றது') slaBadge = `<span class="badge-sla-ok">முடிவுற்றது</span>`;
+
+      // முடிவுற்ற கோப்புகளுக்கு நிலுவை காட்டாமல் இருத்தல்
+      const pendingWithDisplay = file.status === 'முடிவுற்றது' ? '<span style="color:#64748b;">-</span>' : `<b style="color:#0284c7;">${file.currentWith || 'பிரிவு எழுத்தர்'}</b>`;
 
       const tr = document.createElement('tr');
       if (file.isPinned) tr.className = 'pinned-row';
@@ -1024,7 +1010,7 @@
         </td>
         <td><b>${file.rackLocation || 'A2 Rack'}</b></td>
         <td>${slaBadge}</td>
-        <td><b style="color:#0284c7;">${file.currentWith || 'நிர்வாகி'}</b>${file.nextOffice ? `<br><small style="color:#16a34a; font-weight:bold;">➡ ${file.nextOffice}</small>` : ''}</td>
+        <td>${pendingWithDisplay}</td>
         <td><span class="badge ${badgeClass}">${file.status}</span></td>
         <td>
           <div style="display:flex; gap:3px; flex-wrap:wrap;">
@@ -1080,14 +1066,13 @@
       stickyNote: '',
       docketDate: '',
       deoAttachment: null,
-      nextOffice: null,
-      currentWith: "நிர்வாகி (Admin)",
+      currentWith: "பிரிவு எழுத்தர் (Section Assistant)",
       status: "பரிசீலனையில்",
       history: [
         {
           stage: "மனு பெறப்பட்டு பதிவு செய்யப்பட்டது (பிரிவு: அ2)",
           date: `${nowDateStr} ${nowTimeStr}`,
-          officer: "உதவியாளர் (து.சதீஷ்குமார்)",
+          officer: "பிரிவு எழுத்தர் (து.சதீஷ்குமார்)",
           remark: "கோரிக்கை பெறப்பட்டு அலுவலக கோப்பு உருவாக்கப்பட்டது."
         }
       ]
@@ -1118,7 +1103,6 @@
     alert("கோப்பு வெற்றிகரமாக பதிவு செய்யப்பட்டது!");
   }
 
-  // கோப்பினை நீக்கும் செயல்பாடு (Delete File)
   async function deleteFile(officeNo) {
     if (!confirm(`கோப்பு எண்: ${officeNo} - ஐ நிரந்தரமாக நீக்க விரும்புகிறீர்களா?`)) return;
 
@@ -1170,33 +1154,17 @@
     if (!file) return;
 
     document.getElementById('modalOfficeNo').value = officeNo;
-    document.getElementById('modalCurrentWith').value = file.currentWith || "நிர்வாகி (Admin)";
+    document.getElementById('modalCurrentWith').value = file.currentWith || "பிரிவு எழுத்தர் (Section Assistant)";
     document.getElementById('modalStatus').value = file.status;
     document.getElementById('modalDocketDate').value = file.docketDate || '';
     document.getElementById('modalStickyNote').value = file.stickyNote || '';
     document.getElementById('modalRemark').value = '';
-    
-    document.getElementById('deoActionContainer').style.display = 'none';
-    document.getElementById('modalNeedNextAction').value = 'இல்லை';
-    document.getElementById('nextOfficeContainer').style.display = 'none';
     document.getElementById('modalDeoAttachment').value = '';
 
-    checkDeoSelection();
     document.getElementById('statusModal').style.display = 'flex';
   }
 
   function closeStatusModal() { document.getElementById('statusModal').style.display = 'none'; }
-
-  function checkDeoSelection() {
-    const officer = document.getElementById('modalCurrentWith').value;
-    const status = document.getElementById('modalStatus').value;
-    const isDeoCompleted = officer.includes('DEO') && status === 'முடிவுற்றது';
-    document.getElementById('deoActionContainer').style.display = isDeoCompleted ? 'block' : 'none';
-  }
-
-  function toggleNextActionOffice(val) {
-    document.getElementById('nextOfficeContainer').style.display = val === 'ஆம்' ? 'block' : 'none';
-  }
 
   function saveStatusUpdate() {
     const officeNo = document.getElementById('modalOfficeNo').value;
@@ -1209,28 +1177,19 @@
     const stickyNote = document.getElementById('modalStickyNote').value.trim();
     let remark = document.getElementById('modalRemark').value.trim() || "நிலை புதுப்பிக்கப்பட்டது.";
 
-    let nextOffice = null;
-    if (newOfficer.includes('DEO') && newStatus === 'முடிவுற்றது') {
-      const needAction = document.getElementById('modalNeedNextAction').value;
-      if (needAction === 'ஆம்') {
-        nextOffice = document.getElementById('modalNextOffice').value;
-        remark += ` [மேல் நடவடிக்கைக்காக அனுப்பப்பட்ட இடம்: ${nextOffice}]`;
-      }
-    }
-
     const fileInput = document.getElementById('modalDeoAttachment');
     if (fileInput && fileInput.files.length > 0) {
       const reader = new FileReader();
       reader.onload = function(event) {
-        completeSaveStatus(officeNo, newOfficer, newStatus, remark, nextOffice, event.target.result, docketDate, stickyNote);
+        completeSaveStatus(officeNo, newOfficer, newStatus, remark, event.target.result, docketDate, stickyNote);
       };
       reader.readAsDataURL(fileInput.files[0]);
     } else {
-      completeSaveStatus(officeNo, newOfficer, newStatus, remark, nextOffice, file.deoAttachment, docketDate, stickyNote);
+      completeSaveStatus(officeNo, newOfficer, newStatus, remark, file.deoAttachment, docketDate, stickyNote);
     }
   }
 
-  async function completeSaveStatus(officeNo, newOfficer, newStatus, remark, nextOffice, attachmentData, docketDate, stickyNote) {
+  async function completeSaveStatus(officeNo, newOfficer, newStatus, remark, attachmentData, docketDate, stickyNote) {
     const file = memoryFiles.find(f => f.officeNo === officeNo);
     if (!file) return;
 
@@ -1239,7 +1198,6 @@
 
     file.currentWith = newOfficer;
     file.status = newStatus;
-    file.nextOffice = nextOffice;
     file.deoAttachment = attachmentData;
     file.docketDate = docketDate;
     file.stickyNote = stickyNote;
@@ -1250,7 +1208,7 @@
     if (!Array.isArray(file.history)) file.history = [];
 
     file.history.push({
-      stage: `${newOfficer} (${newStatus})${nextOffice ? ' ➡ ' + nextOffice : ''}`,
+      stage: `${newOfficer} (${newStatus})`,
       date: `${nowDateStr} ${nowTimeStr}`,
       officer: newOfficer,
       remark: remark
@@ -1304,14 +1262,15 @@
     });
   }
 
-  // 1. கோப்பு அட்டைக்கான லேபிள் ஸ்டிக்கர் அச்சு (2x4 Inch)
+  // 1. கோப்பு அட்டைக்கான லேபிள் ஸ்டிக்கர் அச்சு (முழுமையான விவரங்களுடன்)
   function printDocketSticker(officeNo) {
     const file = memoryFiles.find(f => f.officeNo === officeNo);
     if (!file) return;
 
     const formattedDate = formatTamilDate(file.officeDate);
-    const qrText = encodeURIComponent(`DEO Erode (A2 Section)\nFile: ${file.officeNo}\nDate: ${formattedDate}\nSchool: ${SCHOOL_NAMES[file.schoolId] || 'Others'}\nSubject: ${file.subject}\nRack: ${file.rackLocation || 'A2 Rack'}`);
-    const qrImgSrc = `https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=${qrText}`;
+    // QR Code நேரடித் தகவல்
+    const qrDataText = `அலுவலக கோப்பு எண்: ${file.officeNo}\nநாள்: ${formattedDate}\nபள்ளி: ${SCHOOL_NAMES[file.schoolId] || 'Others'}\nபொருள்: ${file.subject}\nஅலமாரி: ${file.rackLocation || 'A2'}\nநிலை: ${file.status}`;
+    const qrImgSrc = `https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent(qrDataText)}`;
 
     const win = window.open('', '_blank');
     win.document.write(`
@@ -1320,25 +1279,26 @@
       <head>
         <title>Sticker_${file.officeNo}</title>
         <style>
-          @page { size: 100mm 60mm; margin: 2mm; }
-          body { font-family: 'Mukta Malar', 'Segoe UI', Arial, sans-serif; color: #000; margin: 0; padding: 4px; }
-          .sticker-box { border: 2px solid #000; border-radius: 6px; padding: 6px; display: flex; justify-content: space-between; align-items: center; box-sizing: border-box; height: 54mm; }
+          @page { size: 105mm 70mm; margin: 2mm; }
+          body { font-family: 'Mukta Malar', 'Segoe UI', Arial, sans-serif; color: #000; margin: 0; padding: 4px; box-sizing: border-box; }
+          .sticker-box { border: 2px solid #000; border-radius: 6px; padding: 7px; display: flex; justify-content: space-between; align-items: flex-start; box-sizing: border-box; min-height: 62mm; }
         </style>
       </head>
       <body>
         <div class="sticker-box">
-          <div style="width: 70%;">
-            <p style="margin:0; font-size: 0.76rem; font-weight: 800; color: #0c4a6e;">மாவட்டக் கல்வி அலுவலகம் (இடைநிலை), ஈரோடு</p>
-            <p style="margin:1px 0 3px 0; font-size: 0.7rem; font-weight: bold; color: #475569;">பிரிவு : அ2 &nbsp;|&nbsp; உதவியாளர்: து.சதீஷ்குமார்</p>
-            <p style="margin:2px 0; font-size: 0.92rem; font-weight: 800;">கோப்பு எண்: ${file.officeNo}</p>
-            <p style="margin:2px 0; font-size: 0.74rem;"><b>நாள்:</b> ${formattedDate} &nbsp;|&nbsp; <b>அலமாரி:</b> ${file.rackLocation || 'A2 Rack'}</p>
-            <p style="margin:2px 0; font-size: 0.72rem; font-weight: bold;">${SCHOOL_NAMES[file.schoolId] || 'Others'}</p>
-            <p style="margin:2px 0; font-size: 0.7rem;"><b>மனு:</b> ${file.category} | ${file.priority}</p>
-            <p style="margin:2px 0; font-size: 0.68rem; line-height:1.2;"><b>பொருள்:</b> ${file.subject.slice(0, 42)}...</p>
+          <div style="width: 72%;">
+            <p style="margin:0; font-size: 0.8rem; font-weight: 800; color: #0c4a6e;">மாவட்டக் கல்வி அலுவலகம் (இடைநிலை), ஈரோடு</p>
+            <p style="margin:1px 0 4px 0; font-size: 0.72rem; font-weight: bold; color: #334155;">பிரிவு : அ2 &nbsp;|&nbsp; உதவியாளர்: து.சதீஷ்குமார்</p>
+            <p style="margin:2px 0; font-size: 0.95rem; font-weight: 800;">கோப்பு எண்: ${file.officeNo}</p>
+            ${file.prevRefNo ? `<p style="margin:1px 0; font-size: 0.74rem; font-weight: bold; color: #0369a1;">முந்தைய ந.க.: ${file.prevRefNo}</p>` : ''}
+            <p style="margin:2px 0; font-size: 0.76rem;"><b>நாள்:</b> ${formattedDate} &nbsp;|&nbsp; <b>அலமாரி:</b> ${file.rackLocation || 'A2 Rack'}</p>
+            <p style="margin:2px 0; font-size: 0.75rem; font-weight: bold;">${SCHOOL_NAMES[file.schoolId] || 'Others'}</p>
+            <p style="margin:2px 0; font-size: 0.72rem;"><b>மனு:</b> ${file.category} | ${file.priority}</p>
+            <p style="margin:3px 0 0 0; font-size: 0.74rem; line-height:1.3; font-weight: 600;"><b>பொருள்:</b> ${file.subject}</p>
           </div>
-          <div style="width: 27%; text-align: center;">
-            <img src="${qrImgSrc}" width="65" height="65" style="border: 1px solid #333; padding: 1px;" alt="QR">
-            <p style="font-size: 0.55rem; margin: 2px 0 0 0; font-weight: bold;">SCAN TO TRACK</p>
+          <div style="width: 25%; text-align: center; padding-top: 5px;">
+            <img src="${qrImgSrc}" width="75" height="75" style="border: 1px solid #333; padding: 1px;" alt="QR Code">
+            <p style="font-size: 0.6rem; margin: 3px 0 0 0; font-weight: bold;">SCAN INFO</p>
           </div>
         </div>
       </body>
@@ -1348,7 +1308,7 @@
     setTimeout(() => { win.print(); }, 300);
   }
 
-  // 2. பொறுப்பு ஒப்படைப்புப் படிவம் (Charge Handover Slip)
+  // 2. பொறுப்பு ஒப்படைப்புப் படிவம்
   function generateHandoverSlip() {
     const pendingFiles = memoryFiles.filter(f => f.status !== 'முடிவுற்றது');
     let rows = '';
@@ -1357,12 +1317,15 @@
       rows += `
         <tr>
           <td style="border: 1px solid #000; padding: 4px; text-align: center;">${i + 1}</td>
-          <td style="border: 1px solid #000; padding: 4px; font-weight: bold;">${f.officeNo}<br><small>${formatTamilDate(f.officeDate)}</small></td>
+          <td style="border: 1px solid #000; padding: 4px; font-weight: bold;">
+            ${f.officeNo}<br><small>${formatTamilDate(f.officeDate)}</small>
+            ${f.prevRefNo ? `<br><small style="color:#0369a1;">முந்தைய: ${f.prevRefNo}</small>` : ''}
+          </td>
           <td style="border: 1px solid #000; padding: 4px;">${SCHOOL_NAMES[f.schoolId] || 'Others'}</td>
           <td style="border: 1px solid #000; padding: 4px;">${f.category}</td>
           <td style="border: 1px solid #000; padding: 4px;">${f.subject}</td>
           <td style="border: 1px solid #000; padding: 4px;">${f.rackLocation || 'A2'}</td>
-          <td style="border: 1px solid #000; padding: 4px; font-weight: bold;">${f.currentWith || 'நிர்வாகி'}</td>
+          <td style="border: 1px solid #000; padding: 4px; font-weight: bold;">${f.currentWith || 'பிரிவு எழுத்தர்'}</td>
         </tr>
       `;
     });
@@ -1390,12 +1353,12 @@
           <thead>
             <tr style="background:#e2e8f0;">
               <th style="border: 1px solid #000; padding: 5px; width: 30px;">வ.எண்</th>
-              <th style="border: 1px solid #000; padding: 5px; width: 110px;">அலுவலக எண் & தேதி</th>
+              <th style="border: 1px solid #000; padding: 5px; width: 120px;">அலுவலக எண் & தேதி</th>
               <th style="border: 1px solid #000; padding: 5px; width: 140px;">பள்ளியின் பெயர்</th>
               <th style="border: 1px solid #000; padding: 5px; width: 70px;">வகை</th>
               <th style="border: 1px solid #000; padding: 5px;">பொருள்</th>
               <th style="border: 1px solid #000; padding: 5px; width: 60px;">Rack</th>
-              <th style="border: 1px solid #000; padding: 5px; width: 100px;">யாரிடம் நிலுவை</th>
+              <th style="border: 1px solid #000; padding: 5px; width: 110px;">யாரிடம் நிலுவை</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>
@@ -1435,7 +1398,10 @@
         
         <table class="meta-table">
           <tr>
-            <td style="width: 50%;"><b>கோப்பு எண்:</b> ${file.officeNo}</td>
+            <td style="width: 50%;">
+              <b>கோப்பு எண்:</b> ${file.officeNo}<br>
+              ${file.prevRefNo ? '<small><b>முந்தைய ந.க.எண்:</b> ' + file.prevRefNo + '</small>' : ''}
+            </td>
             <td style="width: 50%; text-align: right;"><b>நாள்:</b> ${formatTamilDate(file.officeDate)}</td>
           </tr>
           <tr>
@@ -1470,7 +1436,7 @@
         
         <table style="width: 100%; border: none; margin-top: 50px;">
           <tr>
-            <td style="text-align: left;"><b>உதவியாளர் (அ2 பிரிவு)</b><br>(து.சதீஷ்குமார்)</td>
+            <td style="text-align: left;"><b>பிரிவு எழுத்தர் (அ2 பிரிவு)</b><br>(து.சதீஷ்குமார்)</td>
             <td style="text-align: center;"><b>கண்காணிப்பாளர்</b></td>
             <td style="text-align: center;"><b>நேர்முக உதவியாளர் (PA)</b></td>
             <td style="text-align: right;"><b>மாவட்டக் கல்வி அலுவலர் (DEO)</b></td>
@@ -1520,8 +1486,8 @@
     });
 
     const formattedDate = formatTamilDate(file.officeDate);
-    const qrText = encodeURIComponent(`DEO Erode (A2 Section)\nOffice No: ${file.officeNo}\nSchool Reg: ${file.schoolRegNo || '-'}\nCategory: ${file.category || 'Common'}\nSchool: ${SCHOOL_NAMES[file.schoolId] || 'Others'}\nCurrent: ${file.currentWith || 'Admin'}\nStatus: ${file.status}`);
-    const qrImgSrc = `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${qrText}`;
+    const qrDataText = `அலுவலக கோப்பு எண்: ${file.officeNo}\nதேதி: ${formattedDate}\nபள்ளி: ${SCHOOL_NAMES[file.schoolId] || 'Others'}\nபள்ளி எண்: ${file.schoolRegNo || '-'}\nநிலை: ${file.status}\nபொருள்: ${file.subject}`;
+    const qrImgSrc = `https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent(qrDataText)}`;
 
     const win = window.open('', '_blank');
     win.document.write(`
@@ -1546,15 +1512,18 @@
             <h3 style="margin: 4px 0 0 0; font-size: 0.95rem; text-decoration: underline; color: #0f172a;">கோப்பு முழு நகர்வு வரலாற்று அறிக்கை (Movement History Report)</h3>
           </div>
           <div style="width: 18%; text-align: right;">
-            <img src="${qrImgSrc}" width="70" height="70" style="border: 1px solid #999; padding: 2px;" alt="QR Code">
-            <p style="font-size: 0.62rem; margin: 2px 0 0 0; color: #555; text-align: center;">Scan to Track</p>
+            <img src="${qrImgSrc}" width="75" height="75" style="border: 1px solid #999; padding: 2px;" alt="QR Code">
+            <p style="font-size: 0.62rem; margin: 2px 0 0 0; color: #555; text-align: center;">Scan Info</p>
           </div>
         </div>
 
         <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; background: #f8fafc; border: 1px solid #cbd5e1; font-size: 0.82rem;">
           <tr>
             <td style="padding: 6px 8px; width: 25%; font-weight: bold; border: 1px solid #cbd5e1;">அலுவலக கோப்பு எண்:</td>
-            <td style="padding: 6px 8px; width: 25%; font-weight: bold; color: #0c4a6e; border: 1px solid #cbd5e1;">${file.officeNo}</td>
+            <td style="padding: 6px 8px; width: 25%; font-weight: bold; color: #0c4a6e; border: 1px solid #cbd5e1;">
+              ${file.officeNo}
+              ${file.prevRefNo ? `<br><small style="color:#0369a1; font-weight:bold;">முந்தைய ந.க.: ${file.prevRefNo}</small>` : ''}
+            </td>
             <td style="padding: 6px 8px; width: 25%; font-weight: bold; border: 1px solid #cbd5e1;">பெறப்பட்ட தேதி:</td>
             <td style="padding: 6px 8px; width: 25%; border: 1px solid #cbd5e1;">${formattedDate}</td>
           </tr>
@@ -1564,7 +1533,7 @@
           </tr>
           <tr>
             <td style="padding: 6px 8px; font-weight: bold; border: 1px solid #cbd5e1;">பள்ளி பதிவேடு எண்:</td>
-            <td style="padding: 6px 8px; border: 1px solid #cbd5e1;">${file.schoolRegNo || '-'} ${file.prevRefNo ? '(முந்தைய: ' + file.prevRefNo + ')' : ''}</td>
+            <td style="padding: 6px 8px; border: 1px solid #cbd5e1;">${file.schoolRegNo || '-'}</td>
             <td style="padding: 6px 8px; font-weight: bold; border: 1px solid #cbd5e1;">மனு வகை / முன்னுரிமை:</td>
             <td style="padding: 6px 8px; font-weight: bold; border: 1px solid #cbd5e1;">${file.category || 'Common'} | ${file.priority}</td>
           </tr>
@@ -1574,7 +1543,7 @@
           </tr>
           <tr>
             <td style="padding: 6px 8px; font-weight: bold; border: 1px solid #cbd5e1;">தற்போது உள்ள இடம்:</td>
-            <td style="padding: 6px 8px; font-weight: bold; color: #0284c7; border: 1px solid #cbd5e1;" colspan="3">${file.currentWith || 'நிர்வாகி'} (நிலை: ${file.status} | அலமாரி: ${file.rackLocation || 'A2 Rack'})${file.nextOffice ? ' ➡ மேல் நடவடிக்கை: ' + file.nextOffice : ''}</td>
+            <td style="padding: 6px 8px; font-weight: bold; color: #0284c7; border: 1px solid #cbd5e1;" colspan="3">${file.status === 'முடிவுற்றது' ? '-' : file.currentWith} (நிலை: ${file.status} | அலமாரி: ${file.rackLocation || 'A2 Rack'})</td>
           </tr>
         </table>
 
@@ -1592,7 +1561,7 @@
         </table>
 
         <div style="margin-top: 30px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: bold;">
-          <div style="text-align: center;"><p style="margin:0;">உதவியாளர் கையொப்பம்<br><span style="font-size: 0.75rem; font-weight: normal;">(பிரிவு: அ2)</span></p></div>
+          <div style="text-align: center;"><p style="margin:0;">பிரிவு எழுத்தர் கையொப்பம்<br><span style="font-size: 0.75rem; font-weight: normal;">(பிரிவு: அ2)</span></p></div>
           <div class="digital-seal">★ VERIFIED ★<br>DEO ERODE<br>SECTION A2</div>
           <div style="text-align: center;"><p style="margin:0;">கண்காணிப்பாளர் / PA<br><span style="font-size: 0.75rem; font-weight: normal;">மாவட்டக் கல்வி அலுவலகம், ஈரோடு</span></p></div>
         </div>
@@ -1609,8 +1578,8 @@
     if (!file) return;
 
     const formattedDate = formatTamilDate(file.officeDate);
-    const qrText = encodeURIComponent(`DEO Erode - A2 Section\nOffice No: ${file.officeNo}\nCategory: ${file.category || 'Common'}\nSchool: ${SCHOOL_NAMES[file.schoolId] || 'Others'}\nPending With: ${file.currentWith || 'Admin'}\nStatus: ${file.status}`);
-    const qrImgSrc = `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${qrText}`;
+    const qrDataText = `அலுவலக கோப்பு எண்: ${file.officeNo}\nதேதி: ${formattedDate}\nபள்ளி: ${SCHOOL_NAMES[file.schoolId] || 'Others'}\nபொருள்: ${file.subject}\nநிலை: ${file.status}`;
+    const qrImgSrc = `https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent(qrDataText)}`;
 
     const win = window.open('', '_blank');
     win.document.write(`
@@ -1635,23 +1604,29 @@
           
           <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom: 16px;">
             <table style="width:72%; border:none;">
-              <tr><td style="border:none; padding:4px 0; width:42%; font-size:0.88rem;"><b>அலுவலக கோப்பு எண்:</b></td><td style="border:none; padding:4px 0; font-size:0.88rem;"><b>${file.officeNo}</b></td></tr>
+              <tr>
+                <td style="border:none; padding:4px 0; width:42%; font-size:0.88rem;"><b>அலுவலக கோப்பு எண்:</b></td>
+                <td style="border:none; padding:4px 0; font-size:0.88rem;">
+                  <b>${file.officeNo}</b>
+                  ${file.prevRefNo ? `<br><small style="color:#0369a1; font-weight:bold;">முந்தைய ந.க.: ${file.prevRefNo}</small>` : ''}
+                </td>
+              </tr>
               <tr><td style="border:none; padding:4px 0; font-size:0.88rem;"><b>பெறப்பட்ட தேதி:</b></td><td style="border:none; padding:4px 0; font-size:0.88rem;">${formattedDate}</td></tr>
               <tr><td style="border:none; padding:4px 0; font-size:0.88rem;"><b>பள்ளியின் பெயர்:</b></td><td style="border:none; padding:4px 0; font-size:0.88rem;"><b>${SCHOOL_NAMES[file.schoolId] || 'Others'}</b></td></tr>
-              <tr><td style="border:none; padding:4px 0; font-size:0.88rem;"><b>பள்ளி பதிவேடு எண்:</b></td><td style="border:none; padding:4px 0; font-size:0.88rem;">${file.schoolRegNo || '-'} ${file.prevRefNo ? '(முந்தைய: ' + file.prevRefNo + ')' : ''}</td></tr>
+              <tr><td style="border:none; padding:4px 0; font-size:0.88rem;"><b>பள்ளி பதிவேடு எண்:</b></td><td style="border:none; padding:4px 0; font-size:0.88rem;">${file.schoolRegNo || '-'}</td></tr>
               <tr><td style="border:none; padding:4px 0; font-size:0.88rem;"><b>மனு வகை & முன்னுரிமை:</b></td><td style="border:none; padding:4px 0; font-size:0.88rem;">${file.category || 'Common'} | ${file.priority}</td></tr>
               <tr><td style="border:none; padding:4px 0; font-size:0.88rem;"><b>கோரிக்கை விவரம்:</b></td><td style="border:none; padding:4px 0; font-size:0.88rem;">${file.subject}</td></tr>
             </table>
             <div style="text-align:center; width:25%;">
               <img src="${qrImgSrc}" width="80" height="80" style="border: 1px solid #999; padding: 2px;" alt="QR Code">
-              <p style="font-size:0.7rem; margin:3px 0 0 0; color:#444;">📱 Scan to Track</p>
+              <p style="font-size:0.7rem; margin:3px 0 0 0; color:#444;">📱 Scan Info</p>
             </div>
           </div>
 
           <div style="margin-top: 30px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size:0.85rem;">
             <span>பெறுபவர் கையொப்பம்</span>
             <div class="digital-seal">OFFICIAL SEAL<br>DEO ERODE<br>SECTION A2</div>
-            <span>உதவியாளர் (அ2 பிரிவு)</span>
+            <span>பிரிவு எழுத்தர் (அ2 பிரிவு)</span>
           </div>
         </div>
       </body>
@@ -1661,7 +1636,7 @@
     setTimeout(() => { win.print(); }, 300);
   }
 
-  // 6. மாதாந்திர நிலுவை அறிக்கை (Monthly Arrear Statement)
+  // 6. மாதாந்திர நிலுவை அறிக்கை
   function generateMonthlyArrearReport() {
     let tableRows = '';
 
@@ -1670,11 +1645,14 @@
       tableRows += `
         <tr style="border-bottom: 1px solid #cbd5e1;">
           <td style="padding: 6px; text-align: center; border: 1px solid #cbd5e1; font-size: 0.75rem;">${index + 1}</td>
-          <td style="padding: 6px; border: 1px solid #cbd5e1; font-size: 0.78rem;"><b>${f.officeNo}</b><br>${formatTamilDate(f.officeDate)}</td>
+          <td style="padding: 6px; border: 1px solid #cbd5e1; font-size: 0.78rem;">
+            <b>${f.officeNo}</b><br>${formatTamilDate(f.officeDate)}
+            ${f.prevRefNo ? `<br><small style="color:#0369a1;">முந்தைய: ${f.prevRefNo}</small>` : ''}
+          </td>
           <td style="padding: 6px; border: 1px solid #cbd5e1; font-size: 0.78rem;">${SCHOOL_NAMES[f.schoolId] || 'Others'}</td>
           <td style="padding: 6px; border: 1px solid #cbd5e1; font-size: 0.78rem;">${f.category || 'Common'}</td>
           <td style="padding: 6px; border: 1px solid #cbd5e1; font-size: 0.78rem;">${f.subject}</td>
-          <td style="padding: 6px; border: 1px solid #cbd5e1; font-size: 0.78rem; font-weight:bold; color:#0284c7;">${f.currentWith || 'நிர்வாகி'}</td>
+          <td style="padding: 6px; border: 1px solid #cbd5e1; font-size: 0.78rem; font-weight:bold; color:#0284c7;">${f.status === 'முடிவுற்றது' ? '-' : f.currentWith}</td>
           <td style="padding: 6px; border: 1px solid #cbd5e1; font-size: 0.78rem; text-align:center;"><b>${days}</b></td>
           <td style="padding: 6px; border: 1px solid #cbd5e1; font-size: 0.78rem; font-weight:bold;">${f.status}</td>
         </tr>
@@ -1737,31 +1715,23 @@
       return;
     }
 
-    let badgeClass = file.status === 'முடிவுற்றது' ? 'badge-completed' : 'badge-pending';
-    const stages = ["நிர்வாகி (Admin)", "கண்காணிப்பாளர்", "நேர்முக உதவியாளர் (PA)", "மாவட்டக் கல்வி அலுவலர் (DEO)"];
+    let badgeClass = file.status === 'முடிவுற்றது' ? 'badge-completed' : (file.status === 'Return' ? 'badge-return' : 'badge-pending');
+    const stages = ["பிரிவு எழுத்தர் (Section Assistant)", "கண்காணிப்பாளர்", "நேர்முக உதவியாளர் (PA)", "மாவட்டக் கல்வி அலுவலர் (DEO)", "முதன்மைக் கல்வி அலுவலர் (CEO)", "AG OFFICE"];
     let currentIndex = stages.findIndex(s => file.currentWith && file.currentWith.includes(s.split(' ')[0]));
-    if(file.status === 'முடிவுற்றது') currentIndex = 4;
+    if(file.status === 'முடிவுற்றது') currentIndex = 6;
 
     resultDiv.innerHTML = `
       <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:16px; margin-top:14px;">
         <h4 style="margin:0 0 6px 0; color:#0c4a6e;">பள்ளி பதிவேடு எண்: ${file.schoolRegNo} (அலுவலக எண்: ${file.officeNo})</h4>
+        ${file.prevRefNo ? `<p style="margin:2px 0; color:#0369a1; font-weight:bold;"><b>முந்தைய கோப்பு ந.க. எண்:</b> ${file.prevRefNo}</p>` : ''}
         <p style="margin:3px 0;"><b>மனு வகை:</b> <span class="badge-cat">${file.category || 'Common'}</span> | <b>முன்னுரிமை:</b> ${file.priority}</p>
         <p style="margin:3px 0;"><b>கோரிக்கை பொருள்:</b> ${file.subject}</p>
-        ${file.prevRefNo ? `<p style="margin:3px 0; color:#64748b;"><b>முந்தைய கோப்பு ந.க. எண்:</b> ${file.prevRefNo}</p>` : ''}
         
-        <div class="step-tracker" style="display:flex; justify-content:space-between; margin:15px 0;">
-          <div style="text-align:center;"><b>1. நிர்வாகி</b><br>${currentIndex >= 0 ? '✅' : '⚪'}</div>
-          <div style="text-align:center;"><b>2. கண்காணிப்பாளர்</b><br>${currentIndex >= 1 ? '✅' : '⚪'}</div>
-          <div style="text-align:center;"><b>3. PA</b><br>${currentIndex >= 2 ? '✅' : '⚪'}</div>
-          <div style="text-align:center;"><b>4. DEO</b><br>${currentIndex >= 3 ? '✅' : '⚪'}</div>
-        </div>
-
-        <p style="margin:6px 0 3px 0;"><b>கோப்பு தற்போது யாரிடம் உள்ளது:</b> <span style="color:#0284c7; font-weight:bold;">${file.currentWith || 'நிர்வாகி'}</span></p>
+        <p style="margin:6px 0 3px 0;"><b>கோப்பு தற்போது யாரிடம் உள்ளது:</b> <span style="color:#0284c7; font-weight:bold;">${file.status === 'முடிவுற்றது' ? '-' : file.currentWith}</span></p>
         <p style="margin:3px 0;"><b>தற்போதைய நிலை:</b> <span class="badge ${badgeClass}">${file.status}</span></p>
-        ${file.nextOffice ? `<p style="margin:4px 0; color:#16a34a; font-weight:bold;">➡ மேல் நடவடிக்கைக்காக அனுப்பப்பட்ட இடம்: ${file.nextOffice}</p>` : ''}
         <div style="margin-top:10px; display:flex; gap:8px;">
           <button class="btn btn-sm btn-secondary" onclick="generateHistoryPDF('${file.officeNo}')">📄 வரலாறு PDF திறக்க / அச்சிட</button>
-          ${file.deoAttachment ? `<button class="btn btn-sm btn-secondary" onclick="viewAttachment('${file.officeNo}')">📎 DEO ஆணை பார்க்க</button>` : ''}
+          ${file.deoAttachment ? `<button class="btn btn-sm btn-secondary" onclick="viewAttachment('${file.officeNo}')">📎 இறுதி ஆணை பார்க்க</button>` : ''}
         </div>
       </div>
     `;
@@ -1828,9 +1798,8 @@
       "மனு வகை": f.category || 'Common',
       "முன்னுரிமை": f.priority,
       "கோரிக்கை விவரம்": f.subject,
-      "யாரிடம் நிலுவை": f.currentWith || 'நிர்வாகி',
+      "யாரிடம் நிலுவை": f.status === 'முடிவுற்றது' ? '-' : f.currentWith,
       "நிலை": f.status,
-      "மேல் நடவடிக்கை": f.nextOffice || '-',
       "நிலுவை நாட்கள்": calculateDaysPending(f.officeDate)
     }));
 
@@ -1857,7 +1826,7 @@
     const hmPhone = document.getElementById('contactHmWhatsappInput').value.trim();
     const contacts = getContacts();
     contacts[targetSchool] = { jaPhone, hmPhone };
-    localStorage.setItem('system_contacts_v7', JSON.stringify(contacts));
+    localStorage.setItem('system_contacts_v8', JSON.stringify(contacts));
     alert("பள்ளி JA மற்றும் HM எண்கள் வெற்றிகரமாக சேமிக்கப்பட்டது!");
     closeContactsModal();
   }
@@ -1870,7 +1839,7 @@
     if (!newPwd) { alert("கடவுச்சொல்லை உள்ளிடவும்!"); return; }
     const passwords = getPasswords();
     passwords[targetUser] = newPwd;
-    localStorage.setItem('system_passwords_v7', JSON.stringify(passwords));
+    localStorage.setItem('system_passwords_v8', JSON.stringify(passwords));
     alert("கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டது!");
     document.getElementById('newPwdInput').value = '';
     closePwdModal();
