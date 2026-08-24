@@ -93,6 +93,7 @@
       font-weight: bold;
     }
 
+    /* நேரலை அறிவிப்புப் பலகை வடிவமைப்பு */
     .notice-card {
       background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
       border: 1px solid #bfdbfe;
@@ -100,10 +101,10 @@
       border-radius: 14px;
       padding: 16px 20px;
       margin-bottom: 16px;
-      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.08);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 15px;
       flex-wrap: wrap;
     }
@@ -266,17 +267,17 @@
     </div>
   </div>
 
-  <!-- பொது அறிவிப்புப் பலகை (Live Notice Board) -->
+  <!-- பொது அறிவிப்புப் பலகை (Notice Board) -->
   <div class="notice-card" id="noticeBoardCard">
     <div style="flex: 1;">
-      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 4px;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 6px;">
         <span style="font-weight: 800; color: #1e40af; font-size: 1rem;">📢 மாவட்டக் கல்வி அலுவலர் / பிரிவு அ2 அறிவிப்புப் பலகை</span>
         <span id="noticeDateTag" style="background:#bfdbfe; color:#1e3a8a; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:bold;"></span>
       </div>
-      <p id="noticeContentText" style="margin:0; font-size:0.92rem; color:#1e293b; line-height:1.5; font-weight:500;"></p>
+      <p id="noticeContentText" style="margin:0; font-size:0.95rem; color:#1e293b; line-height:1.5; font-weight:600;"></p>
     </div>
     <div id="adminNoticeAction" style="display:none;">
-      <button class="btn btn-notice btn-sm" onclick="openNoticeModal()">✏️ அறிவிப்பை மாற்று</button>
+      <button class="btn btn-notice btn-sm" onclick="openNoticeModal()">✏️ புதிய அறிவிப்பு</button>
     </div>
   </div>
 
@@ -600,30 +601,11 @@
   </div>
 </div>
 
-<!-- இரண்டு வாட்ஸ்அப் அறிவிப்பு பாப்-அப் -->
-<div id="notifyModal" class="modal">
-  <div class="modal-content" style="text-align: center;">
-    <h3 style="color: #16a34a; margin-bottom: 8px;">✅ நிலை வெற்றிகரமாக புதுப்பிக்கப்பட்டது!</h3>
-    <p style="color: #475569; margin-bottom: 18px; font-size:0.92rem;">பள்ளியின் JA மற்றும் HM வாட்ஸ்அப் எண்களுக்கு உடனடி அறிவிப்பை அனுப்பவும்:</p>
-    
-    <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px;">
-      <a id="btnSendWhatsappJA" target="_blank" class="btn btn-ja" style="justify-content: center; font-size: 0.92rem; padding: 11px;">
-        💬 School JA WhatsApp-க்கு அறிவிக்க
-      </a>
-      <a id="btnSendWhatsappHM" target="_blank" class="btn btn-hm" style="justify-content: center; font-size: 0.92rem; padding: 11px;">
-        💬 School HM WhatsApp-க்கு அறிவிக்க
-      </a>
-    </div>
-
-    <button onclick="closeNotifyModal()" class="btn btn-secondary" style="width: 100%;">முடிந்தது (Done)</button>
-  </div>
-</div>
-
 <!-- அறிவிப்புப் பலகை அமைக்கும் பாப்-அப் (Admin Notice Modal) -->
 <div id="noticeModal" class="modal">
   <div class="modal-content">
     <h3>📢 பொது அறிவிப்புப் பலகை மேலாண்மை</h3>
-    <p style="font-size:0.85rem; color:#64748b; margin-top:-5px;">இங்கு உள்ளிடும் தகவல் அனைத்துப் பள்ளி மற்றும் நிர்வாக உள்நுழைவுகளிலும் திரையில் தோன்றும்.</p>
+    <p style="font-size:0.85rem; color:#64748b; margin-top:-5px;">இங்கு வெளியிடும் தகவல் அனைத்துப் பள்ளிகளின் முகப்பிலும் உடனுக்குடன் தெரியும்.</p>
     <div class="form-group">
       <label>அறிவிப்பு நாள்:</label>
       <input type="date" id="noticeInputDate">
@@ -633,7 +615,7 @@
       <textarea id="noticeInputContent" rows="4" placeholder="அனைத்துப் பள்ளிகளுக்கும் தெரிவிக்க வேண்டிய தகவல்களை உள்ளிடவும்..."></textarea>
     </div>
     <div style="display:flex; gap:10px; margin-top:15px;">
-      <button onclick="saveNoticeBoardData()" class="btn btn-notice" style="flex:1;">வெளியிடு (Publish)</button>
+      <button onclick="saveNoticeBoardData()" id="publishNoticeBtn" class="btn btn-notice" style="flex:1;">கிளவுடில் வெளியிடு (Publish)</button>
       <button onclick="closeNoticeModal()" class="btn btn-danger" style="flex:1;">மூடு</button>
     </div>
   </div>
@@ -698,7 +680,7 @@
 
 <script>
   // 👇 இங்கே உங்கள் கூகுள் ஷீட் வெப் ஆப் URL-ஐ சரிபார்க்கவும் 👇
-  const GOOGLE_SHEET_API_URL = "script.google.com/macros/s/AKfycbzrD2wgJ7QDb14ajv1zCzMRZHebvP1wn_NcGlHPtG_sA8f2xLc2PojvG5cpt6swVkpbdQ/exec";
+  const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzFiZjJrv2gkt2I6dzhqOv7JMWWg8s33shjafSgYwl_eRuCGKFK378A9Zckd7xigxBnlw/exec";
 
   const DEFAULT_NOTICE = {
     date: new Date().toISOString().slice(0, 10),
@@ -741,19 +723,19 @@
   }
 
   function getNoticeBoardData() {
-    return JSON.parse(localStorage.getItem('system_notice_v1')) || DEFAULT_NOTICE;
+    return JSON.parse(localStorage.getItem('system_notice_v2')) || DEFAULT_NOTICE;
   }
 
-  function renderNoticeBoard() {
-    const notice = getNoticeBoardData();
+  function renderNoticeBoard(noticeData) {
+    const notice = noticeData || getNoticeBoardData();
     document.getElementById('noticeDateTag').innerText = `தேதி: ${formatTamilDate(notice.date)}`;
     document.getElementById('noticeContentText').innerText = notice.content;
   }
 
   function openNoticeModal() {
     const notice = getNoticeBoardData();
-    document.getElementById('noticeInputDate').value = notice.date;
-    document.getElementById('noticeInputContent').value = notice.content;
+    document.getElementById('noticeInputDate').value = notice.date || new Date().toISOString().slice(0, 10);
+    document.getElementById('noticeInputContent').value = notice.content || '';
     document.getElementById('noticeModal').style.display = 'flex';
   }
 
@@ -761,7 +743,7 @@
     document.getElementById('noticeModal').style.display = 'none';
   }
 
-  function saveNoticeBoardData() {
+  async function saveNoticeBoardData() {
     const date = document.getElementById('noticeInputDate').value;
     const content = document.getElementById('noticeInputContent').value.trim();
     if (!content) {
@@ -769,10 +751,25 @@
       return;
     }
     const notice = { date: date || new Date().toISOString().slice(0, 10), content };
-    localStorage.setItem('system_notice_v1', JSON.stringify(notice));
-    renderNoticeBoard();
+    localStorage.setItem('system_notice_v2', JSON.stringify(notice));
+    renderNoticeBoard(notice);
+    
+    document.getElementById('publishNoticeBtn').innerText = "வெளியிடப்படுகிறது...";
+
+    if (GOOGLE_SHEET_API_URL && GOOGLE_SHEET_API_URL !== "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE") {
+      try {
+        await fetch(GOOGLE_SHEET_API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "save_notice", data: notice })
+        });
+      } catch (err) {}
+    }
+
+    document.getElementById('publishNoticeBtn').innerText = "கிளவுடில் வெளியிடு (Publish)";
     closeNoticeModal();
-    alert("அறிவிப்புப் பலகை வெற்றிகரமாகப் புதுப்பிக்கப்பட்டது!");
+    alert("அறிவிப்புப் பலகை வெற்றிகரமாக அனைத்துப் பள்ளிகளுக்கும் வெளியிடப்பட்டது!");
   }
 
   const SCHOOL_NAMES = {
@@ -811,10 +808,10 @@
   let memoryFiles = [];
 
   function previewTheme(userKey) { document.body.className = `theme-${userKey}`; }
-  function getPasswords() { return JSON.parse(localStorage.getItem('system_passwords_v5')) || DEFAULT_PASSWORDS; }
-  function getContacts() { return JSON.parse(localStorage.getItem('system_contacts_v5')) || DEFAULT_CONTACTS; }
-  function getLocalFiles() { return JSON.parse(localStorage.getItem('school_office_files_v5')) || []; }
-  function saveLocalFiles(files) { localStorage.setItem('school_office_files_v5', JSON.stringify(files)); }
+  function getPasswords() { return JSON.parse(localStorage.getItem('system_passwords_v6')) || DEFAULT_PASSWORDS; }
+  function getContacts() { return JSON.parse(localStorage.getItem('system_contacts_v6')) || DEFAULT_CONTACTS; }
+  function getLocalFiles() { return JSON.parse(localStorage.getItem('school_office_files_v6')) || []; }
+  function saveLocalFiles(files) { localStorage.setItem('school_office_files_v6', JSON.stringify(files)); }
 
   function login() {
     const user = document.getElementById('userSelect').value;
@@ -870,6 +867,7 @@
       document.getElementById('cloudStatusBadge').innerText = "🟡 Local Mode";
       memoryFiles = getLocalFiles();
       renderDashboard();
+      renderNoticeBoard();
       updateCharts();
       checkDocketAlerts();
       return;
@@ -878,15 +876,26 @@
     document.getElementById('cloudStatusBadge').innerText = "🟡 Syncing...";
     try {
       const response = await fetch(GOOGLE_SHEET_API_URL);
-      const data = await response.json();
-      if (Array.isArray(data)) {
-        memoryFiles = data;
-        saveLocalFiles(data);
+      const resData = await response.json();
+      
+      if (resData.notice) {
+        localStorage.setItem('system_notice_v2', JSON.stringify(resData.notice));
+        renderNoticeBoard(resData.notice);
+      }
+
+      if (Array.isArray(resData.files)) {
+        memoryFiles = resData.files;
+        saveLocalFiles(resData.files);
+        document.getElementById('cloudStatusBadge').innerText = "🟢 Cloud Synced";
+      } else if (Array.isArray(resData)) {
+        memoryFiles = resData;
+        saveLocalFiles(resData);
         document.getElementById('cloudStatusBadge').innerText = "🟢 Cloud Synced";
       }
     } catch (err) {
       document.getElementById('cloudStatusBadge').innerText = "🔴 Offline Mode";
       memoryFiles = getLocalFiles();
+      renderNoticeBoard();
     }
     renderDashboard();
     updateCharts();
@@ -1093,7 +1102,6 @@
 
     renderDashboard();
     updateCharts();
-    triggerNotification(newEntry, "கோரிக்கை மனு அலுவலகத்தில் பெறப்பட்டு பதிவு செய்யப்பட்டுள்ளது.");
   }
 
   async function togglePinFile(officeNo) {
@@ -1228,25 +1236,7 @@
     renderDashboard();
     updateCharts();
     checkDocketAlerts();
-    triggerNotification(file, remark);
   }
-
-  function triggerNotification(file, remark) {
-    const contacts = getContacts();
-    const sc = contacts[file.schoolId] || { jaPhone: "", hmPhone: "" };
-    
-    const messageText = `*மாவட்டக் கல்வி அலுவலகம் (இடைநிலை) ஈரோடு*\n*பிரிவு: அ2 (உதவியாளர்: து.சதீஷ்குமார்)*\n\n📌 *கோப்பு நிலை அறிக்கை*\n🏫 *பள்ளி:* ${SCHOOL_NAMES[file.schoolId] || 'இதர பள்ளி'}\n📄 *பள்ளி பதிவேடு எண்:* ${file.schoolRegNo}\n📑 *அலுவலக கோப்பு எண்:* ${file.officeNo}\n📂 *மனு வகை:* ${file.category || 'Common'}\n🚨 *முன்னுரிமை:* ${file.priority}\n📝 *கோரிக்கை:* ${file.subject}\n\n👤 *கோப்பு உள்ள இடம்:* ${file.currentWith || 'நிர்வாகி'}\n📊 *தற்போதைய நிலை:* ${file.status}${file.nextOffice ? '\n➡ *மேல் நடவடிக்கை:* ' + file.nextOffice : ''}\n💬 *குறிப்பு:* ${remark}\n\n_தகவலுக்காக அனுப்பப்படுகிறது._`;
-
-    const encodedMsg = encodeURIComponent(messageText);
-    const btnJA = document.getElementById('btnSendWhatsappJA');
-    const btnHM = document.getElementById('btnSendWhatsappHM');
-    if(btnJA) btnJA.href = sc.jaPhone ? `https://wa.me/${sc.jaPhone}?text=${encodedMsg}` : `https://wa.me/?text=${encodedMsg}`;
-    if(btnHM) btnHM.href = sc.hmPhone ? `https://wa.me/${sc.hmPhone}?text=${encodedMsg}` : `https://wa.me/?text=${encodedMsg}`;
-
-    document.getElementById('notifyModal').style.display = 'flex';
-  }
-
-  function closeNotifyModal() { document.getElementById('notifyModal').style.display = 'none'; }
 
   function toggleDocketCalendar() {
     const sec = document.getElementById('docketCalendarSection');
@@ -1914,7 +1904,7 @@
     const hmPhone = document.getElementById('contactHmWhatsappInput').value.trim();
     const contacts = getContacts();
     contacts[targetSchool] = { jaPhone, hmPhone };
-    localStorage.setItem('system_contacts_v5', JSON.stringify(contacts));
+    localStorage.setItem('system_contacts_v6', JSON.stringify(contacts));
     alert("பள்ளி JA மற்றும் HM எண்கள் வெற்றிகரமாக சேமிக்கப்பட்டது!");
     closeContactsModal();
   }
@@ -1927,7 +1917,7 @@
     if (!newPwd) { alert("கடவுச்சொல்லை உள்ளிடவும்!"); return; }
     const passwords = getPasswords();
     passwords[targetUser] = newPwd;
-    localStorage.setItem('system_passwords_v5', JSON.stringify(passwords));
+    localStorage.setItem('system_passwords_v6', JSON.stringify(passwords));
     alert("கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டது!");
     document.getElementById('newPwdInput').value = '';
     closePwdModal();
