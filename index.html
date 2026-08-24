@@ -686,7 +686,7 @@
 
 <script>
   // 👇 இங்கே உங்கள் கூகுள் ஷீட் வெப் ஆப் URL-ஐ சரிபார்க்கவும் 👇
-  const GOOGLE_SHEET_API_URL = "script.google.com/macros/s/AKfycbzFiZjJrv2gkt2I6dzhqOv7JMWWg8s33shjafSgYwl_eRuCGKFK378A9Zckd7xigxBnlw/exec";
+  const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzxNaAqSL5EcT6LmkTluHx_s7_SJrN3PzsRW47aDIEts6Vp7WJQtXh6BjaOD0WhlZmUdg/exec";
 
   const DEFAULT_NOTICE = {
     date: new Date().toISOString().slice(0, 10),
@@ -944,7 +944,7 @@
 
     let accessibleFiles = isAdmin ? allFiles : allFiles.filter(f => f.schoolId === currentUser);
 
-    // சமீபத்தில் பதிவு செய்யப்பட்டவை மேலே வர வரிசைப்படுத்துதல் (Descending Order)
+    // சமீபத்தில் பதிவு செய்த கோப்புகள் மேலே வரும்படி தலைகீழ் வரிசை (Latest Date First)
     accessibleFiles.sort((a, b) => {
       if (b.isPinned !== a.isPinned) return (b.isPinned ? 1 : 0) - (a.isPinned ? 1 : 0);
       return new Date(b.officeDate || 0) - new Date(a.officeDate || 0);
@@ -1106,7 +1106,7 @@
       } catch (err) {}
     }
 
-    memoryFiles.unshift(newEntry); // புதிய கோப்பு மேலே வர unshift செய்யப்படுகிறது
+    memoryFiles.unshift(newEntry);
     saveLocalFiles(memoryFiles);
 
     document.getElementById('newRequestForm').reset();
