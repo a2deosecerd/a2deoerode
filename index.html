@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>மாவட்டக் கல்வி அலுவலகம் (இடைநிலை) ஈரோடு - கோப்பு கண்காணிப்பு தளம்</title>
+  <!-- Google Fonts & Libraries -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --gov-blue: #0c4a6e;
+      --gov-dark: #082f49;
+      --gov-gold: #f59e0b;
+      --accent: #0284c7;
+      --bg: #f1f5f9;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --text: #0f172a;
+      --border: #cbd5e1;
+      --ja-color: #16a34a;
+      --hm-color: #0d9488;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Mukta Malar', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      transition: background 0.3s ease;
+    }
+
+    body.theme-ADMIN { background: #f8fafc; }
+    body.theme-SCH_1 { background: #f0fdf4; }
+    body.theme-SCH_2 { background: #f0f9ff; }
+    body.theme-SCH_3 { background: #faf5ff; }
+    body.theme-SCH_4 { background: #fffbeb; }
+    body.theme-SCH_5 { background: #f0fdfa; }
+    body.theme-SCH_OTHERS { background: #fefce8; }
+
+    .container { max-width: 1380px; margin: 0 auto; padding: 20px; }
+
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(8, 47, 73, 0.90) 0%, rgba(12, 74, 110, 0.88) 100%),
+                  url('https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+      color: white;
+      padding: 28px 30px;
+      border-radius: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 15px 30px -5px rgba(12, 74, 110, 0.35);
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .hero-text h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: -0.5px;
+    }
+
+    .badge-tn {
+      background: rgba(255,255,255,0.18);
+      backdrop-filter: blur(10px);
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fef08a;
+    }
+
+    .cloud-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.2);
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+
+    .kural-card {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1px solid #fde68a;
+      border-left: 6px solid #d97706;
+      border-radius: 14px;
+      padding: 14px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 12px -2px rgba(217, 119, 6, 0.1);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.04);
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .login-card {
+      max-width: 460px;
+      margin: 30px auto;
+      box-shadow: 0 25px 35px -5px rgba(0,0,0,0.1);
+      border-top: 6px solid var(--gov-blue);
+    }
+
+    h2, h3, h4 { margin-top: 0; color: var(--gov-dark); font-weight: 700; }
+    .form-group { margin-bottom: 13px; }
+    label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.86rem; color: #334155; }
+    
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-size: 0.92rem;
+      background: #fafafa;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    .btn {
+      background: var(--gov-blue);
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.84rem;
+      transition: all 0.2s ease;
+    }
+    .btn:hover { background: var(--gov-dark); transform: translateY(-1px); }
+    .btn-success { background: #16a34a; }
+    .btn-success:hover { background: #15803d; }
+    .btn-secondary { background: #475569; }
+    .btn-secondary:hover { background: #334155; }
+    .btn-danger { background: #dc2626; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-warning { background: #d97706; color: white; }
+    .btn-warning:hover { background: #b45309; }
+    .btn-word { background: #1e40af; color: white; }
+    .btn-word:hover { background: #1e3a8a; }
+    .btn-sticker { background: #4f46e5; color: white; }
+    .btn-sticker:hover { background: #4338ca; }
+    .btn-ja { background: var(--ja-color); color: white; }
+    .btn-hm { background: var(--hm-color); color: white; }
+    .btn-sm { padding: 5px 9px; font-size: 0.78rem; border-radius: 6px; }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .stat-box:hover, .stat-box.active {
+      border-color: var(--accent);
+      background: #f0f9ff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.15);
+    }
+    .stat-box h3 { margin: 0; font-size: 1.75rem; color: var(--gov-blue); font-weight: 800; }
+    .stat-box p { margin: 4px 0 0 0; font-size: 0.82rem; font-weight: 600; color: #475569; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { padding: 10px 11px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.85rem; vertical-align: middle; }
+    th { background: #f8fafc; color: #334155; font-weight: 700; text-transform: uppercase; font-size: 0.74rem; }
+    tr.pinned-row { background: #fffbeb !important; border-left: 4px solid #f59e0b; }
+    tr:hover { background: rgba(241, 245, 249, 0.7); }
+
+    .badge { padding: 4px 8px; border-radius: 16px; font-size: 0.72rem; font-weight: 700; display: inline-block; }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+    .badge-completed { background: #dcfce7; color: #166534; }
+    .badge-rejected { background: #fee2e2; color: #991b1b; }
+    .badge-cat { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; font-weight: 700; padding: 2px 7px; border-radius: 6px; font-size: 0.72rem; }
+
+    .badge-sla-ok { background: #dcfce7; color: #166534; font-weight: 700; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; }
+    .badge-sla-warn { background: #fef3c7; color: #92400e; font-weight: 700; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; }
+    .badge-sla-overdue { background: #fee2e2; color: #991b1b; font-weight: 800; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 24px;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 680px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body class="theme-ADMIN">
+
+<div class="container">
+
+  <!-- முகப்பு பேனர் -->
+  <div class="hero-banner">
+    <div class="hero-text">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 6px;">
+        <span class="badge-tn">🏛️ தமிழ்நாடு பள்ளிக் கல்வித்துறை</span>
+        <span class="badge-tn">பிரிவு : அ2</span>
+        <span class="cloud-status" id="cloudStatusBadge">🟢 Cloud Synced</span>
+      </div>
+      <h1>மாவட்டக் கல்வி அலுவலகம் (இடைநிலை) ஈரோடு</h1>
+      <p style="margin:4px 0 0 0; font-size:0.95rem; color:#e0f2fe;">கோப்பு கண்காணிப்பு மற்றும் நிகழ்நேர தகவல் மேலாண்மை அமைப்பு</p>
+    </div>
+    <div style="text-align: right;">
+      <small style="color:#bae6fd; font-weight: 600;">உதவியாளர்: து.சதீஷ்குமார்</small>
+    </div>
+  </div>
+
+  <!-- தினமொரு திருக்குறள் பலகை -->
+  <div class="kural-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <div style="font-size:0.92rem; font-weight:800; color:#92400e;">
+        <span>📜 தினமொரு திருக்குறள்</span>
+        <span id="kuralNumberTag" style="background:#fde68a; padding:2px 8px; border-radius:12px; font-size:0.75rem; margin-left:6px;"></span>
+      </div>
+      <small id="kuralAthikaramTag" style="font-weight:700; color:#b45309;"></small>
+    </div>
+    <p id="kuralLineText" style="font-size:0.95rem; font-weight:700; color:#78350f; line-height:1.5; margin:0 0 4px 0;"></p>
+    <p id="kuralMeaningText" style="font-size:0.85rem; color:#451a03; margin:0;"></p>
+  </div>
+
+  <!-- உள்நுழைவு திரை -->
+  <div id="loginSection" class="card login-card">
+    <h2 style="text-align: center; margin-bottom: 6px;">🏛️ போர்ட்டல் உள்நுழைவு</h2>
+    <p style="text-align: center; color: #64748b; font-size: 0.88rem; margin-bottom: 20px;">உங்கள் பள்ளி அல்லது நிர்வாகக் கணக்கைத் தேர்ந்தெடுக்கவும்</p>
+    
+    <div class="form-group">
+      <label>பயனர் தேர்வு (User Type):</label>
+      <select id="userSelect" onchange="previewTheme(this.value)">
+        <option value="ADMIN">👑 நிர்வாகி (Admin) - பிரிவு அ2</option>
+        <option value="SCH_1">🏫 பெரியசாமி உயர்நிலைப்பள்ளி அம்மாபேட்டை</option>
+        <option value="SCH_2">🏫 புனித செபஸ்தியார் உயர்நிலைப்பள்ளி நகலூர்</option>
+        <option value="SCH_3">🏫 புனித மைக்கேல் மேல்நிலைப்பள்ளி, மைக்கேல்பாளையம்</option>
+        <option value="SCH_4">🏫 சக்தி மேல்நிலைப்பள்ளி நாச்சிமுத்துபுரம்</option>
+        <option value="SCH_5">🏫 கொமரப்பா செங்குந்தர் மேல்நிலைப்பள்ளி சென்னிமலை</option>
+        <option value="SCH_OTHERS">🏢 Others (இதர பள்ளிகள் / அலுவலகங்கள்)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>கடவுச்சொல் (Password):</label>
+      <input type="password" id="passwordInput" placeholder="கடவுச்சொல்லை உள்ளிடவும்">
+    </div>
+    <button class="btn" style="width: 100%; justify-content: center; padding: 11px; font-size: 0.95rem;" onclick="login()">பாதுகாப்பாக உள்நுழைக ➜</button>
+  </div>
+
+  <!-- முதன்மை டாஷ்போர்டு -->
+  <div id="dashboardSection" style="display: none;">
+    <div class="card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 18px;">
+      <div>
+        <h2 id="currentUserHeading" style="margin:0; font-size:1.2rem;">டாஷ்போர்டு</h2>
+        <small id="userRoleText" style="color: #64748b; font-weight: 500;"></small>
+      </div>
+      <div style="display:flex; gap: 6px; flex-wrap: wrap;">
+        <button class="btn btn-secondary btn-sm" onclick="syncDataFromCloud()">🔄 Refresh Cloud</button>
+        <button class="btn btn-secondary btn-sm" onclick="toggleDocketCalendar()">📅 நாள்குறிப்பு பலகை</button>
+        <button class="btn btn-secondary btn-sm" onclick="toggleCharts()">📈 வரைபடம்</button>
+        <button class="btn btn-success btn-sm" onclick="exportToExcel()">📊 Excel</button>
+        <button class="btn btn-warning btn-sm" id="monthlyReportBtn" style="display:none;" onclick="generateMonthlyArrearReport()">📑 மாதாந்திர அறிக்கை</button>
+        <button class="btn btn-secondary btn-sm" id="handoverBtn" style="display:none;" onclick="generateHandoverSlip()">📋 பொறுப்பு ஒப்படைப்பு</button>
+        <button class="btn btn-secondary btn-sm" id="contactsSettingsBtn" style="display:none;" onclick="openContactsModal()">📞 JA & HM</button>
+        <button class="btn btn-secondary btn-sm" id="pwdSettingsBtn" style="display:none;" onclick="openPwdModal()">🔑 கடவுச்சொல்</button>
+        <button class="btn btn-danger btn-sm" onclick="logout()">வெளியேறு</button>
+      </div>
+    </div>
+
+    <!-- நாள்குறிப்பு & நினைவூட்டல் பலகை -->
+    <div id="docketCalendarSection" class="card" style="display:none; border-left: 6px solid #d97706; background: #fffdf5;">
+      <h3 style="color:#b45309; margin-bottom:6px;">📅 உதவியாளர் நாள்குறிப்பு & மறுபார்வை நினைவூட்டல் (Follow-up Docket)</h3>
+      <p style="font-size:0.85rem; color:#78350f; margin-top:0;">இன்று அல்லது முந்தைய நாட்களில் மறுபரிசீலனைக்குக் குறித்த கோப்புகள்:</p>
+      <div id="docketReminderList" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:10px;"></div>
+    </div>
+
+    <!-- MIS வரைபடங்கள் -->
+    <div id="chartsSection" class="card" style="display: none;">
+      <h3>📊 கோப்பு நிலவர பகுப்பாய்வு (MIS Visual Analytics)</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+        <div style="background:#f8fafc; padding:12px; border-radius:10px; text-align:center;">
+          <h4 style="font-size:0.9rem; margin-bottom:8px;">கோப்பு நிலைகள்</h4>
+          <canvas id="statusChart" style="max-height:190px;"></canvas>
+        </div>
+        <div style="background:#f8fafc; padding:12px; border-radius:10px; text-align:center;">
+          <h4 style="font-size:0.9rem; margin-bottom:8px;">மனு வகைப்பாடு நிலவரம் (Category-wise)</h4>
+          <canvas id="categoryChart" style="max-height:190px;"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- புள்ளிவிவரக் கட்டங்கள் -->
+    <div class="stats-bar">
+      <div class="stat-box active" onclick="setFilter('ALL')" id="filterAll">
+        <h3 id="statTotal">0</h3>
+        <p>மொத்தக் கோப்புகள்</p>
+      </div>
+      <div class="stat-box" onclick="setFilter('PENDING')" id="filterPending">
+        <h3 id="statPending" style="color: #d97706;">0</h3>
+        <p>நிலுவையில் உள்ளவை</p>
+      </div>
+      <div class="stat-box" onclick="setFilter('COMPLETED')" id="filterCompleted">
+        <h3 id="statCompleted" style="color: #16a34a;">0</h3>
+        <p>முடிவுற்றவை</p>
+      </div>
+      <div class="stat-box" onclick="setFilter('URGENT')" id="filterUrgent">
+        <h3 id="statUrgent" style="color: #dc2626;">0</h3>
+        <p>🚨 அவசரக் கோப்புகள்</p>
+      </div>
+      <div class="stat-box" onclick="setFilter('OVERDUE')" id="filterOverdue">
+        <h3 id="statOverdue" style="color: #b91c1c;">0</h3>
+        <p>⚠️ காலாவதியானவை</p>
+      </div>
+      <div class="stat-box" onclick="setFilter('THIS_MONTH')" id="filterMonth">
+        <h3 id="statThisMonth" style="color: #0284c7;">0</h3>
+        <p>📅 இந்த மாத மனுக்கள்</p>
+      </div>
+    </div>
+
+    <!-- பள்ளி பயனர் தேடல் பெட்டி -->
+    <div id="schoolSearchContainer" class="card" style="display: none; border-left: 5px solid var(--accent);">
+      <h3>🔍 உங்கள் பள்ளி பதிவேடு எண் கொண்டு நிலை அறிதல்</h3>
+      <div style="display:flex; gap: 10px;">
+        <input type="text" id="trackSchoolRegNo" placeholder="பதிவேடு எண் உள்ளிடவும் (எ.கா. SCH/2026/01)">
+        <button class="btn" onclick="trackSingleFile()">தேடு</button>
+      </div>
+      <div id="trackResult"></div>
+    </div>
+
+    <!-- புதிய மனு பதிவு (Admin Only) -->
+    <div id="adminEntryContainer" class="card" style="display: none; border-top: 4px solid var(--gov-blue);">
+      <h3 style="color:var(--gov-blue);">+ புதிய கோரிக்கை மனு பதிவு (பிரிவு அ2)</h3>
+      <form id="newRequestForm" onsubmit="addRequest(event)">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+          <div class="form-group">
+            <label>அலுவலக கோப்பு எண்:</label>
+            <input type="text" id="entryOfficeNo" placeholder="எ.கா. A2/1045/2026" required>
+          </div>
+          <div class="form-group">
+            <label>அலுவலக தேதி:</label>
+            <input type="date" id="entryOfficeDate" required>
+          </div>
+          <div class="form-group">
+            <label>பள்ளி / அலுவலக பெயர்:</label>
+            <select id="entrySchool" required>
+              <option value="SCH_1">பெரியசாமி உயர்நிலைப்பள்ளி அம்மாபேட்டை</option>
+              <option value="SCH_2">புனித செபஸ்தியார் உயர்நிலைப்பள்ளி நகலூர்</option>
+              <option value="SCH_3">புனித மைக்கேல் மேல்நிலைப்பள்ளி, மைக்கேல்பாளையம்</option>
+              <option value="SCH_4">சக்தி மேல்நிலைப்பள்ளி நாச்சிமுத்துபுரம்</option>
+              <option value="SCH_5">கொமரப்பா செங்குந்தர் மேல்நிலைப்பள்ளி சென்னிமலை</option>
+              <option value="SCH_OTHERS">Others (இதர பள்ளிகள் / அலுவலகங்கள்)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>பள்ளி பதிவேடு எண்:</label>
+            <input type="text" id="entrySchoolRegNo" placeholder="எ.கா. ந.க.எண் 12/2026" required>
+          </div>
+          <div class="form-group">
+            <label>தபால் எண் (Tapal No):</label>
+            <input type="text" id="entryTapalNo" placeholder="எ.கா. தபால் 542">
+          </div>
+          <div class="form-group">
+            <label>அலமாரி இருப்பிடம் (Rack / Bundle):</label>
+            <input type="text" id="entryRackLocation" placeholder="எ.கா. Rack 3 / Bundle A">
+          </div>
+          <div class="form-group">
+            <label>தீர்வு காலக்கெடு (SLA Days):</label>
+            <select id="entrySlaDays">
+              <option value="15">15 நாட்கள் (சாதாரண மனு)</option>
+              <option value="30">30 நாட்கள் (விதிமுறை சார்ந்தவை)</option>
+              <option value="7">7 நாட்கள் (மிக அவசரம்)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>முந்தைய கோப்பு ந.க. எண்:</label>
+            <input type="text" id="entryPrevRefNo" placeholder="எ.கா. ந.க. 450/A2/2025">
+          </div>
+          <div class="form-group">
+            <label>மனு வகைப்பாடு (Category):</label>
+            <select id="entryCategory" required>
+              <option value="ML">ML (மருத்துவ விடுப்பு)</option>
+              <option value="EL">EL (ஈட்டிய விடுப்பு)</option>
+              <option value="Surrender">Surrender (விடுப்பு ஒப்படைப்பு)</option>
+              <option value="TPF Part Final">TPF Part Final</option>
+              <option value="Retirement Benefits">Retirement Benefits (ஓய்வூதிய பலன்கள்)</option>
+              <option value="Promotion">Promotion (பதவி உயர்வு)</option>
+              <option value="Direct Appointment">Direct Appointment (நேரடி நியமனம்)</option>
+              <option value="Relieving">Relieving (பணிவிடுவிப்பு)</option>
+              <option value="Salary">Salary (ஊதியம் சார்ந்தவை)</option>
+              <option value="Court Case">Court Case (நீதிமன்ற வழக்கு)</option>
+              <option value="Meeting Agenda">Meeting Agenda (கூட்டப் பொருள்)</option>
+              <option value="Common">Common (பொதுவானவை)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>முன்னுரிமை (Priority):</label>
+            <select id="entryPriority">
+              <option value="சாதாரணமானது (Normal)">சாதாரணமானது (Normal)</option>
+              <option value="முக்கியமானது (Important)">முக்கியமானது (Important)</option>
+              <option value="மிக அவசரம் (Urgent)">🚨 மிக அவசரம் (Urgent)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>கோரிக்கை விவரம் & பொருள்:</label>
+          <textarea id="entrySubject" rows="2" placeholder="கோரிக்கையின் தலைப்பு மற்றும் விவரங்களை உள்ளிடவும்..." required></textarea>
+        </div>
+        <button type="submit" id="submitBtn" class="btn">கோப்பினைப் பதிவு செய் 💾</button>
+      </form>
+    </div>
+
+    <!-- கோப்புகள் அட்டவணை -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <h3 id="listHeading" style="margin:0;">📋 கோப்புகள் பட்டியல்</h3>
+          <select id="categoryFilter" onchange="filterByCategory(this.value)" style="padding:6px 10px; font-size:0.82rem; max-width:180px;">
+            <option value="ALL">அனைத்து வகைப்பாடுகள்</option>
+            <option value="ML">ML</option>
+            <option value="EL">EL</option>
+            <option value="Surrender">Surrender</option>
+            <option value="TPF Part Final">TPF Part Final</option>
+            <option value="Retirement Benefits">Retirement Benefits</option>
+            <option value="Promotion">Promotion</option>
+            <option value="Direct Appointment">Direct Appointment</option>
+            <option value="Relieving">Relieving</option>
+            <option value="Salary">Salary</option>
+            <option value="Court Case">Court Case</option>
+            <option value="Meeting Agenda">Meeting Agenda</option>
+            <option value="Common">Common</option>
+          </select>
+        </div>
+        
+        <input type="text" id="liveSearchInput" onkeyup="filterLiveTable()" placeholder="🔍 விரைவுத் தேடல்..." style="max-width:240px; padding:6px 10px; font-size:0.86rem;">
+      </div>
+      
+      <div style="overflow-x:auto;">
+        <table id="mainFilesTable">
+          <thead>
+            <tr>
+              <th>முக்கியத்துவம்</th>
+              <th>அலுவலக எண் & தேதி</th>
+              <th>பள்ளி பதிவேடு எண்</th>
+              <th id="schoolColHeader">பள்ளியின் பெயர்</th>
+              <th>மனு வகை</th>
+              <th>கோரிக்கை விவரம்</th>
+              <th>இருப்பிடம் (Rack)</th>
+              <th>காலக்கெடு (SLA)</th>
+              <th>யாரிடம் நிலுவை</th>
+              <th>நிலை</th>
+              <th>செயல்பாடுகள்</th>
+            </tr>
+          </thead>
+          <tbody id="filesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- நிலை மாற்றும் பாப்-அப் -->
+<div id="statusModal" class="modal">
+  <div class="modal-content">
+    <h3>🔄 கோப்பு நகர்வு மற்றும் நிலை மாற்றம்</h3>
+    <input type="hidden" id="modalOfficeNo">
+    <div class="form-group">
+      <label>கோப்பு நகர்வு (Forward To):</label>
+      <select id="modalCurrentWith" onchange="checkDeoSelection()">
+        <option value="நிர்வாகி (Admin)">நிர்வாகி (Admin)</option>
+        <option value="கண்காணிப்பாளர்">கண்காணிப்பாளர்</option>
+        <option value="நேர்முக உதவியாளர் (PA)">நேர்முக உதவியாளர் (PA)</option>
+        <option value="மாவட்டக் கல்வி அலுவலர் (DEO)">மாவட்டக் கல்வி அலுவலர் (DEO)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>கோப்பின் நிலை (Status):</label>
+      <select id="modalStatus" onchange="checkDeoSelection()">
+        <option value="பரிசீலனையில்">பரிசீலனையில் (In Progress)</option>
+        <option value="முடிவுற்றது">முடிவுற்றது (Completed)</option>
+        <option value="நிராகரிக்கப்பட்டது">நிராகரிக்கப்பட்டது (Rejected)</option>
+      </select>
+    </div>
+
+    <!-- DEO முடிவுற்றால் தோன்றும் மேல் நடவடிக்கை பகுதி -->
+    <div id="deoActionContainer" style="display:none; background:#f0fdf4; border:1px solid #bbf7d0; padding:12px; border-radius:8px; margin-bottom:14px;">
+      <div class="form-group">
+        <label>இக்கோப்பின் மீது மேல் நடவடிக்கை எடுக்க வேண்டுமா?</label>
+        <select id="modalNeedNextAction" onchange="toggleNextActionOffice(this.value)">
+          <option value="இல்லை">இல்லை (No)</option>
+          <option value="ஆம்">ஆம் (Yes)</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="nextOfficeContainer" style="display:none;">
+        <label>கோப்பு எங்கு அனுப்பப்பட வேண்டும்?</label>
+        <select id="modalNextOffice">
+          <option value="SCHOOL">SCHOOL</option>
+          <option value="CEO OFFICE">CEO OFFICE</option>
+          <option value="AG OFFICE">AG OFFICE</option>
+          <option value="TREASURY OFFICE ERODE">TREASURY OFFICE ERODE</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>DEO இறுதி ஆணை / கடித இணைப்பு (PDF / படம்):</label>
+        <input type="file" id="modalDeoAttachment" accept="image/*,application/pdf" style="padding:6px;">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>மறுபரிசீலனை நினைவூட்டல் தேதி (Docket / Follow-up Date):</label>
+      <input type="date" id="modalDocketDate">
+    </div>
+
+    <div class="form-group">
+      <label>உதவியாளர் தனிப்பட்ட குறிப்பு (Sticky Note):</label>
+      <input type="text" id="modalStickyNote" placeholder="எ.கா. அசல் சான்றிதழ் வரப்பெற வேண்டும்">
+    </div>
+
+    <div class="form-group">
+      <label>அதிகாரியின் குறிப்பு (Officer Remark):</label>
+      <textarea id="modalRemark" rows="2" placeholder="குறிப்புகளை உள்ளிடவும்..."></textarea>
+    </div>
+    <div style="display:flex; gap:10px; margin-top:15px;">
+      <button onclick="saveStatusUpdate()" id="updateStatusBtn" class="btn" style="flex:1;">புதுப்பி (Update)</button>
+      <button onclick="closeStatusModal()" class="btn btn-danger" style="flex:1;">ரத்து</button>
+    </div>
+  </div>
+</div>
+
+<!-- இரண்டு வாட்ஸ்அப் அறிவிப்பு பாப்-அப் -->
+<div id="notifyModal" class="modal">
+  <div class="modal-content" style="text-align: center;">
+    <h3 style="color: #16a34a; margin-bottom: 8px;">✅ நிலை வெற்றிகரமாக புதுப்பிக்கப்பட்டது!</h3>
+    <p style="color: #475569; margin-bottom: 18px; font-size:0.92rem;">பள்ளியின் JA மற்றும் HM வாட்ஸ்அப் எண்களுக்கு உடனடி அறிவிப்பை அனுப்பவும்:</p>
+    
+    <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px;">
+      <a id="btnSendWhatsappJA" target="_blank" class="btn btn-ja" style="justify-content: center; font-size: 0.92rem; padding: 11px;">
+        💬 School JA WhatsApp-க்கு அறிவிக்க
+      </a>
+      <a id="btnSendWhatsappHM" target="_blank" class="btn btn-hm" style="justify-content: center; font-size: 0.92rem; padding: 11px;">
+        💬 School HM WhatsApp-க்கு அறிவிக்க
+      </a>
+    </div>
+
+    <button onclick="closeNotifyModal()" class="btn btn-secondary" style="width: 100%;">முடிந்தது (Done)</button>
+  </div>
+</div>
+
+<!-- பள்ளி தொடர்புகள் அமைக்கும் பாப்-அப் -->
+<div id="contactsModal" class="modal">
+  <div class="modal-content">
+    <h3>📞 பள்ளி JA & HM வாட்ஸ்அப் எண்கள்</h3>
+    <div class="form-group">
+      <label>பள்ளி தேர்வு:</label>
+      <select id="contactTargetSchool" onchange="loadContactDetails(this.value)">
+        <option value="SCH_1">பெரியசாமி உயர்நிலைப்பள்ளி அம்மாபேட்டை</option>
+        <option value="SCH_2">புனித செபஸ்தியார் உயர்நிலைப்பள்ளி நகலூர்</option>
+        <option value="SCH_3">புனித மைக்கேல் மேல்நிலைப்பள்ளி, மைக்கேல்பாளையம்</option>
+        <option value="SCH_4">சக்தி மேல்நிலைப்பள்ளி நாச்சிமுத்துபுரம்</option>
+        <option value="SCH_5">கொமரப்பா செங்குந்தர் மேல்நிலைப்பள்ளி சென்னிமலை</option>
+        <option value="SCH_OTHERS">Others (இதர பள்ளிகள் / அலுவலகங்கள்)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>School JA WhatsApp No (91 உடன்):</label>
+      <input type="text" id="contactJaWhatsappInput" placeholder="எ.கா. 919876543210">
+    </div>
+    <div class="form-group">
+      <label>School HM WhatsApp No (91 உடன்):</label>
+      <input type="text" id="contactHmWhatsappInput" placeholder="எ.கா. 919876543211">
+    </div>
+    <div style="display:flex; gap:10px; margin-top:15px;">
+      <button onclick="saveContactDetails()" class="btn" style="flex:1;">சேமி</button>
+      <button onclick="closeContactsModal()" class="btn btn-danger" style="flex:1;">மூடு</button>
+    </div>
+  </div>
+</div>
+
+<!-- கடவுச்சொல் மேலாண்மை பாப்-அப் -->
+<div id="pwdModal" class="modal">
+  <div class="modal-content">
+    <h3>🔑 கடவுச்சொற்களை மாற்றுதல்</h3>
+    <div class="form-group">
+      <label>பயனர் தேர்வு:</label>
+      <select id="pwdTargetUser">
+        <option value="ADMIN">நிர்வாகி (Admin)</option>
+        <option value="SCH_1">பெரியசாமி உயர்நிலைப்பள்ளி அம்மாபேட்டை</option>
+        <option value="SCH_2">புனித செபஸ்தியார் உயர்நிலைப்பள்ளி நகலூர்</option>
+        <option value="SCH_3">புனித மைக்கேல் மேல்நிலைப்பள்ளி, மைக்கேல்பாளையம்</option>
+        <option value="SCH_4">சக்தி மேல்நிலைப்பள்ளி நாச்சிமுத்துபுரம்</option>
+        <option value="SCH_5">கொமரப்பா செங்குந்தர் மேல்நிலைப்பள்ளி சென்னிமலை</option>
+        <option value="SCH_OTHERS">Others (இதர பள்ளிகள் / அலுவலகங்கள்)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>புதிய கடவுச்சொல்:</label>
+      <input type="password" id="newPwdInput" placeholder="புதிய கடவுச்சொல்லை உள்ளிடவும்">
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button onclick="saveNewPassword()" class="btn" style="flex:1;">சேமி</button>
+      <button onclick="closePwdModal()" class="btn btn-danger" style="flex:1;">மூடு</button>
+    </div>
+  </div>
+</div>
+
+<iframe id="pdfPrintIframe" style="display:none; position:absolute; left:-9999px;"></iframe>
+
+<script>
+  // 👇 இங்கே உங்கள் கூகுள் ஷீட் வெப் ஆப் URL-ஐ பேஸ்ட் செய்யவும் 👇
+  const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzrD2wgJ7QDb14ajv1zCzMRZHebvP1wn_NcGlHPtG_sA8f2xLc2PojvG5cpt6swVkpbdQ/exec";
+
+  const THIRUKKURAL_LIST = [
+    { no: 391, athikaram: "கல்வி", kural: "கற்க கசடறக் கற்பவை கற்றபின்\nநிற்க அதற்குத் தக.", meaning: "கற்கத் தகுந்த நூல்களைக் குற்றமறக் கற்க வேண்டும்; அவ்வாறு கற்ற பிறகு, கற்ற கல்விக்கு ஏற்றவாறு நேர்மையான வழியில் நடக்க வேண்டும்." },
+    { no: 392, athikaram: "கல்வி", kural: "எண்ணென்ப ஏனை எழுத்தென்ப இவ்விரண்டும்\nகண்ணென்ப வாழும் உயிர்க்கு.", meaning: "எண் என்று சொல்லப்படுபவையும், சொல் என்று சொல்லப்படும் எழுத்துக்களும் ஆகிய இவ்விரண்டையும் வாழும் மக்களுக்குக் கண்கள் என்று அறிஞர் கூறுவர்." },
+    { no: 396, athikaram: "கல்வி", kural: "தொட்டனைத் தூறும் மணற்கேணி மாந்தர்க்குக்\nகற்றனைத் தூறும் அறிவு.", meaning: "மணற்கேணியில் தோண்டிய அளவிற்கு நீர் ஊறும்; அதுபோலவே மக்கள் கற்கும் அளவிற்கு ஏற்ப அறிவு பெருகும்." },
+    { no: 131, athikaram: "ஒழுக்கமுடைமை", kural: "ஒழுக்கம் விழுப்பம் தரலான் ஒழுக்கம்\nஉயிரினும் ஓம்பப் படும்.", meaning: "ஒழுக்கமே அனைவருக்கும் மேன்மையைத் தரும்; அதனால் அந்த ஒழுக்கத்தை உயிரை விடச் சிறந்ததாகக் கருதிப் பாதுகாக்க வேண்டும்." },
+    { no: 102, athikaram: "செய்ந்நன்றி அறிதல்", kural: "காலத்தினாற் செய்த நன்றி சிறிதெனினும்\nஞாலத்தின் மாணப் பெரிது.", meaning: "ஒருவருக்கு நெருக்கடியான காலத்தில் செய்த உதவி அளவால் சிறியதாக இருந்தாலும், அதன் பயனை ஆராய்ந்தால் உலகத்தை விட மிகப் பெரியதாகும்." },
+    { no: 619, athikaram: "ஆள்வினையுடைமை", kural: "தெய்வத்தான் ஆகா தெனினும் முயற்சிதன்\nமெய்வருத்தக் கூலி தரும்.", meaning: "விதியினால் ஒரு செயல் முடியாது போனாலும், விடாமுயற்சியுடன் உடலை வருத்திச் செய்யும் உழைப்பு அதற்கான பயனைத் தவறாமல் தரும்." },
+    { no: 666, athikaram: "வினைத்திட்பம்", kural: "எண்ணிய எண்ணியாங்கு எய்துப எண்ணியார்\nதிண்ணியர் ஆகப் பெறின்.", meaning: "செயலைத் தொடங்கியவர் மனவுறுதி உடையவராக இருந்தால், அவர் எண்ணிய செயல்களை எண்ணியவாறே நிறைவேற்றி வெற்றி பெறுவர்." },
+    { no: 204, athikaram: "தீவினையச்சம்", kural: "மறந்தும் பிறன்கேடு சூழற்க சூழின்\nஅறஞ்சூழும் சூழ்ந்தவன் கேடு.", meaning: "மறந்தும் கூடப் பிறருக்குக் கெடுதல் செய்ய நினைக்கக் கூடாது; அவ்வாறு நினைத்தால், நினைத்தவனுக்குக் கேடு உண்டாகுமாறு அறக்கடவுள் நினைக்கும்." },
+    { no: 111, athikaram: "நடுவுநிலைமை", kural: "தகுதி எனவொன்று நன்றே பகுதியால்\nபாற்பட்டு ஒழுகப் பெறின்.", meaning: "பகைவர், அயலார், நண்பர் என்ற பாகுபாடு இல்லாமல் எல்லாரிடத்தும் நடுவுநிலைமை தவறாமல் நடப்பதே சிறந்த தகுதியாகும்." },
+    { no: 484, athikaram: "காலமறிதல்", kural: "ஞாலம் கருதினுங் கைகூடும் காலம்\nகருதி இடத்தாற் செயின்.", meaning: "தக்க காலத்தை அறிந்து, பொருத்தமான இடத்தைத் தேர்ந்தெடுத்து ஒரு செயலைச் செய்தால் உலகத்தையே வெல்ல நினைத்தாலும் கைகூடும்." }
+  ];
+
+  function displayDailyKural() {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), 0, 0);
+    const diff = now - start;
+    const dayOfYear = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const todayKural = THIRUKKURAL_LIST[dayOfYear % THIRUKKURAL_LIST.length];
+
+    document.getElementById('kuralNumberTag').innerText = `குறள் எண்: ${todayKural.no}`;
+    document.getElementById('kuralAthikaramTag').innerText = `அதிகாரம்: ${todayKural.athikaram}`;
+    document.getElementById('kuralLineText').innerHTML = todayKural.kural.replace('\n', '<br>');
+    document.getElementById('kuralMeaningText').innerHTML = `<b>பொருள்:</b> ${todayKural.meaning}`;
+  }
+
+  function formatTamilDate(dateStr) {
+    if (!dateStr) return "-";
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+    return dateStr;
+  }
+
+  const SCHOOL_NAMES = {
+    "SCH_1": "பெரியசாமி உயர்நிலைப்பள்ளி அம்மாபேட்டை",
+    "SCH_2": "புனித செபஸ்தியார் உயர்நிலைப்பள்ளி நகலூர்",
+    "SCH_3": "புனித மைக்கேல் மேல்நிலைப்பள்ளி, மைக்கேல்பாளையம்",
+    "SCH_4": "சக்தி மேல்நிலைப்பள்ளி நாச்சிமுத்துபுரம்",
+    "SCH_5": "கொமரப்பா செங்குந்தர் மேல்நிலைப்பள்ளி சென்னிமலை",
+    "SCH_OTHERS": "Others (இதர பள்ளிகள் / அலுவலகங்கள்)"
+  };
+
+  const DEFAULT_PASSWORDS = {
+    "ADMIN": "admin@deo2026",
+    "SCH_1": "psh@amb26",
+    "SCH_2": "stseb@ngl26",
+    "SCH_3": "stmike@mpl26",
+    "SCH_4": "sakthi@nmp26",
+    "SCH_5": "ksk@cml26",
+    "SCH_OTHERS": "others@2026"
+  };
+
+  const DEFAULT_CONTACTS = {
+    "SCH_1": { jaPhone: "919443000001", hmPhone: "919443000011" },
+    "SCH_2": { jaPhone: "919443000002", hmPhone: "919443000012" },
+    "SCH_3": { jaPhone: "919443000003", hmPhone: "919443000013" },
+    "SCH_4": { jaPhone: "919443000004", hmPhone: "919443000014" },
+    "SCH_5": { jaPhone: "919443000005", hmPhone: "919443000015" },
+    "SCH_OTHERS": { jaPhone: "", hmPhone: "" }
+  };
+
+  let currentUser = null;
+  let currentFilter = 'ALL';
+  let currentCategoryFilter = 'ALL';
+  let statusChartInstance = null;
+  let categoryChartInstance = null;
+  let memoryFiles = [];
+
+  function previewTheme(userKey) { document.body.className = `theme-${userKey}`; }
+  function getPasswords() { return JSON.parse(localStorage.getItem('system_passwords_full_v1')) || DEFAULT_PASSWORDS; }
+  function getContacts() { return JSON.parse(localStorage.getItem('system_contacts_full_v1')) || DEFAULT_CONTACTS; }
+  function getLocalFiles() { return JSON.parse(localStorage.getItem('school_office_files_full_v1')) || []; }
+  function saveLocalFiles(files) { localStorage.setItem('school_office_files_full_v1', JSON.stringify(files)); }
+
+  function login() {
+    const user = document.getElementById('userSelect').value;
+    const pwd = document.getElementById('passwordInput').value;
+    const passwords = getPasswords();
+
+    if (passwords[user] === pwd) {
+      currentUser = user;
+      document.body.className = `theme-${user}`;
+      document.getElementById('loginSection').style.display = 'none';
+      document.getElementById('dashboardSection').style.display = 'block';
+      document.getElementById('passwordInput').value = '';
+      setupDashboard();
+    } else {
+      alert("தவறான கடவுச்சொல்! சரியான கடவுச்சொல்லை உள்ளிடவும்.");
+    }
+  }
+
+  function logout() {
+    currentUser = null;
+    document.body.className = 'theme-ADMIN';
+    document.getElementById('dashboardSection').style.display = 'none';
+    document.getElementById('loginSection').style.display = 'block';
+  }
+
+  function setupDashboard() {
+    const isAdmin = currentUser === 'ADMIN';
+    document.getElementById('currentUserHeading').innerText = isAdmin ? "நிர்வாகி மேலாண்மை (பிரிவு : அ2)" : SCHOOL_NAMES[currentUser];
+    document.getElementById('userRoleText').innerText = isAdmin ? "உதவியாளர் : து.சதீஷ்குமார் | நேரலை கிளவுட் தளம்" : "பள்ளி பயனர் பிரிவு";
+    
+    document.getElementById('monthlyReportBtn').style.display = isAdmin ? 'inline-block' : 'none';
+    document.getElementById('handoverBtn').style.display = isAdmin ? 'inline-block' : 'none';
+    document.getElementById('contactsSettingsBtn').style.display = isAdmin ? 'inline-block' : 'none';
+    document.getElementById('pwdSettingsBtn').style.display = isAdmin ? 'inline-block' : 'none';
+    document.getElementById('adminEntryContainer').style.display = isAdmin ? 'block' : 'none';
+    document.getElementById('schoolSearchContainer').style.display = isAdmin ? 'none' : 'block';
+    
+    document.getElementById('entryOfficeDate').valueAsDate = new Date();
+
+    currentFilter = 'ALL';
+    currentCategoryFilter = 'ALL';
+    
+    memoryFiles = getLocalFiles();
+    renderDashboard();
+    syncDataFromCloud();
+  }
+
+  // Google Sheet Cloud Sync
+  async function syncDataFromCloud() {
+    if (!GOOGLE_SHEET_API_URL || GOOGLE_SHEET_API_URL === "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE") {
+      document.getElementById('cloudStatusBadge').innerText = "🟡 Local Mode";
+      memoryFiles = getLocalFiles();
+      renderDashboard();
+      updateCharts();
+      checkDocketAlerts();
+      return;
+    }
+
+    document.getElementById('cloudStatusBadge').innerText = "🟡 Syncing...";
+    try {
+      const response = await fetch(GOOGLE_SHEET_API_URL);
+      const data = await response.json();
+      if (Array.isArray(data)) {
+        memoryFiles = data;
+        saveLocalFiles(data);
+        document.getElementById('cloudStatusBadge').innerText = "🟢 Cloud Synced";
+      }
+    } catch (err) {
+      document.getElementById('cloudStatusBadge').innerText = "🔴 Offline Mode";
+      memoryFiles = getLocalFiles();
+    }
+    renderDashboard();
+    updateCharts();
+    checkDocketAlerts();
+  }
+
+  function setFilter(filterType) {
+    currentFilter = filterType;
+    ['filterAll', 'filterPending', 'filterCompleted', 'filterUrgent', 'filterOverdue', 'filterMonth'].forEach(id => {
+      const el = document.getElementById(id);
+      if(el) el.classList.remove('active');
+    });
+    if(filterType === 'ALL') document.getElementById('filterAll').classList.add('active');
+    if(filterType === 'PENDING') document.getElementById('filterPending').classList.add('active');
+    if(filterType === 'COMPLETED') document.getElementById('filterCompleted').classList.add('active');
+    if(filterType === 'URGENT') document.getElementById('filterUrgent').classList.add('active');
+    if(filterType === 'OVERDUE') document.getElementById('filterOverdue').classList.add('active');
+    if(filterType === 'THIS_MONTH') document.getElementById('filterMonth').classList.add('active');
+    renderDashboard();
+  }
+
+  function filterByCategory(cat) {
+    currentCategoryFilter = cat;
+    renderDashboard();
+  }
+
+  function calculateDaysPending(dateString) {
+    const entryDate = new Date(dateString);
+    const today = new Date();
+    const diffTime = Math.abs(today - entryDate);
+    return Math.floor(diffTime / (1000 * 60 * 60 * 24));
+  }
+
+  function renderDashboard() {
+    const allFiles = memoryFiles;
+    const isAdmin = currentUser === 'ADMIN';
+    const now = new Date();
+    const currentMonthStr = now.toISOString().slice(0, 7);
+
+    let accessibleFiles = isAdmin ? allFiles : allFiles.filter(f => f.schoolId === currentUser);
+
+    accessibleFiles.sort((a, b) => (b.isPinned ? 1 : 0) - (a.isPinned ? 1 : 0));
+
+    const totalCount = accessibleFiles.length;
+    const pendingCount = accessibleFiles.filter(f => f.status !== 'முடிவுற்றது').length;
+    const completedCount = accessibleFiles.filter(f => f.status === 'முடிவுற்றது').length;
+    const urgentCount = accessibleFiles.filter(f => f.priority && f.priority.includes('Urgent')).length;
+    const thisMonthCount = accessibleFiles.filter(f => f.officeDate && f.officeDate.startsWith(currentMonthStr)).length;
+
+    const overdueCount = accessibleFiles.filter(f => {
+      if (f.status === 'முடிவுற்றது') return false;
+      const days = calculateDaysPending(f.officeDate);
+      const sla = parseInt(f.slaDays) || 15;
+      return days > sla;
+    }).length;
+
+    document.getElementById('statTotal').innerText = totalCount;
+    document.getElementById('statPending').innerText = pendingCount;
+    document.getElementById('statCompleted').innerText = completedCount;
+    document.getElementById('statUrgent').innerText = urgentCount;
+    document.getElementById('statOverdue').innerText = overdueCount;
+    document.getElementById('statThisMonth').innerText = thisMonthCount;
+
+    let displayFiles = accessibleFiles;
+    if (currentFilter === 'PENDING') displayFiles = accessibleFiles.filter(f => f.status !== 'முடிவுற்றது');
+    if (currentFilter === 'COMPLETED') displayFiles = accessibleFiles.filter(f => f.status === 'முடிவுற்றது');
+    if (currentFilter === 'URGENT') displayFiles = accessibleFiles.filter(f => f.priority && f.priority.includes('Urgent'));
+    if (currentFilter === 'OVERDUE') displayFiles = accessibleFiles.filter(f => f.status !== 'முடிவுற்றது' && calculateDaysPending(f.officeDate) > (parseInt(f.slaDays) || 15));
+    if (currentFilter === 'THIS_MONTH') displayFiles = accessibleFiles.filter(f => f.officeDate && f.officeDate.startsWith(currentMonthStr));
+
+    if (currentCategoryFilter !== 'ALL') {
+      displayFiles = displayFiles.filter(f => f.category === currentCategoryFilter);
+    }
+
+    const tbody = document.getElementById('filesTableBody');
+    tbody.innerHTML = '';
+
+    if (displayFiles.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; color:#94a3b8; padding:25px;">கோப்புகள் எதுவும் இல்லை.</td></tr>`;
+      return;
+    }
+
+    displayFiles.forEach((file) => {
+      let badgeClass = 'badge-pending';
+      if (file.status === 'முடிவுற்றது') badgeClass = 'badge-completed';
+      if (file.status === 'நிராகரிக்கப்பட்டது') badgeClass = 'badge-rejected';
+
+      const days = calculateDaysPending(file.officeDate);
+      const sla = parseInt(file.slaDays) || 15;
+      const remainingDays = sla - days;
+
+      let slaBadge = `<span class="badge-sla-ok">மீதம் ${remainingDays} நாட்கள்</span>`;
+      if (remainingDays <= 3 && remainingDays >= 0) slaBadge = `<span class="badge-sla-warn">⚠️ அவசரம் (${remainingDays} நாள்)</span>`;
+      if (remainingDays < 0) slaBadge = `<span class="badge-sla-overdue">🚨 காலாவதி (${Math.abs(remainingDays)} நாள் தாமதம்)</span>`;
+      if (file.status === 'முடிவுற்றது') slaBadge = `<span class="badge-sla-ok">முடிவுற்றது</span>`;
+
+      const tr = document.createElement('tr');
+      if (file.isPinned) tr.className = 'pinned-row';
+
+      tr.innerHTML = `
+        <td style="text-align:center;">
+          ${isAdmin ? `<button class="btn btn-sm ${file.isPinned ? 'btn-warning' : 'btn-secondary'}" onclick="togglePinFile('${file.officeNo}')" title="மேலே நிலைநிறுத்து">${file.isPinned ? '📌 Pinned' : '📍 Pin'}</button>` : (file.isPinned ? '📌' : '-')}
+        </td>
+        <td><b>${file.officeNo}</b><br><small style="color:#64748b;">${formatTamilDate(file.officeDate)}</small>${file.tapalNo ? `<br><small style="color:#0284c7;">(${file.tapalNo})</small>` : ''}</td>
+        <td><b>${file.schoolRegNo}</b>${file.prevRefNo ? `<br><small style="color:#64748b;">முந்தைய: ${file.prevRefNo}</small>` : ''}</td>
+        <td>${SCHOOL_NAMES[file.schoolId] || 'Others'}</td>
+        <td><span class="badge-cat">${file.category || 'Common'}</span></td>
+        <td>
+          ${file.subject}
+          ${file.stickyNote ? `<br><small style="background:#fef08a; padding:1px 6px; border-radius:4px; font-weight:bold; color:#854d0e;">📝 ${file.stickyNote}</small>` : ''}
+        </td>
+        <td><b>${file.rackLocation || 'A2 Rack'}</b></td>
+        <td>${slaBadge}</td>
+        <td><b style="color:#0284c7;">${file.currentWith}</b>${file.nextOffice ? `<br><small style="color:#16a34a; font-weight:bold;">➡ ${file.nextOffice}</small>` : ''}</td>
+        <td><span class="badge ${badgeClass}">${file.status}</span></td>
+        <td>
+          <div style="display:flex; gap:3px; flex-wrap:wrap;">
+            <button class="btn btn-sm btn-secondary" onclick="generateHistoryPDF('${file.officeNo}')">வரலாறு</button>
+            ${isAdmin ? `
+              <button class="btn btn-sm" onclick="openStatusModal('${file.officeNo}')">நிலை</button>
+              <button class="btn btn-sm btn-success" onclick="generateReceiptPDF('${file.officeNo}')">ரசீது</button>
+              <button class="btn btn-sm btn-sticker" onclick="printDocketSticker('${file.officeNo}')" title="அட்டை ஸ்டிக்கர்">🏷️ ஸ்டிக்கர்</button>
+              <button class="btn btn-sm btn-word" onclick="downloadWordNoteSheet('${file.officeNo}')" title="MS Word குறிப்புத்தாள்">W-NF</button>
+              <button class="btn btn-sm btn-danger" onclick="downloadWordReturnMemo('${file.officeNo}')" title="MS Word திருப்பிக் குறிப்பாணை">W-Return</button>
+            ` : ''}
+            ${file.deoAttachment ? `<button class="btn btn-sm btn-secondary" onclick="viewAttachment('${file.officeNo}')">📎 ஆணை</button>` : ''}
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function filterLiveTable() {
+    const input = document.getElementById("liveSearchInput").value.toUpperCase();
+    const rows = document.getElementById("filesTableBody").getElementsByTagName("tr");
+    for (let i = 0; i < rows.length; i++) {
+      const text = rows[i].textContent || rows[i].innerText;
+      rows[i].style.display = text.toUpperCase().indexOf(input) > -1 ? "" : "none";
+    }
+  }
+
+  async function addRequest(e) {
+    e.preventDefault();
+    const officeNo = document.getElementById('entryOfficeNo').value.trim();
+
+    if (memoryFiles.some(f => f.officeNo === officeNo)) {
+      alert("இந்த அலுவலக கோப்பு எண் ஏற்கனவே உள்ளது! வேறு எண்ணை உள்ளிடவும்.");
+      return;
+    }
+
+    const nowTimeStr = new Date().toLocaleTimeString('ta-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const nowDateStr = formatTamilDate(new Date().toISOString().slice(0,10));
+
+    const newEntry = {
+      officeNo: officeNo,
+      officeDate: document.getElementById('entryOfficeDate').value,
+      schoolId: document.getElementById('entrySchool').value,
+      schoolRegNo: document.getElementById('entrySchoolRegNo').value.trim(),
+      tapalNo: document.getElementById('entryTapalNo').value.trim(),
+      rackLocation: document.getElementById('entryRackLocation').value.trim() || "A2 Rack",
+      slaDays: document.getElementById('entrySlaDays').value,
+      prevRefNo: document.getElementById('entryPrevRefNo').value.trim(),
+      category: document.getElementById('entryCategory').value,
+      priority: document.getElementById('entryPriority').value,
+      subject: document.getElementById('entrySubject').value.trim(),
+      isPinned: false,
+      stickyNote: '',
+      docketDate: '',
+      deoAttachment: null,
+      nextOffice: null,
+      currentWith: "நிர்வாகி (Admin)",
+      status: "பரிசீலனையில்",
+      history: [
+        {
+          stage: "மனு பெறப்பட்டு பதிவு செய்யப்பட்டது (பிரிவு: அ2)",
+          date: `${nowDateStr} ${nowTimeStr}`,
+          officer: "உதவியாளர் (து.சதீஷ்குமார்)",
+          remark: "கோரிக்கை பெறப்பட்டு அலுவலக கோப்பு உருவாக்கப்பட்டது."
+        }
+      ]
+    };
+
+    document.getElementById('submitBtn').innerText = "கிளவுடில் சேமிக்கப்படுகிறது...";
+
+    if (GOOGLE_SHEET_API_URL && GOOGLE_SHEET_API_URL !== "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE") {
+      try {
+        await fetch(GOOGLE_SHEET_API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "save", data: newEntry })
+        });
+      } catch (err) {}
+    }
+
+    memoryFiles.push(newEntry);
+    saveLocalFiles(memoryFiles);
+
+    document.getElementById('newRequestForm').reset();
+    document.getElementById('entryOfficeDate').valueAsDate = new Date();
+    document.getElementById('submitBtn').innerText = "கோப்பினைப் பதிவு செய் 💾";
+
+    renderDashboard();
+    updateCharts();
+    triggerNotification(newEntry, "கோரிக்கை மனு அலுவலகத்தில் பெறப்பட்டு பதிவு செய்யப்பட்டுள்ளது.");
+  }
+
+  async function togglePinFile(officeNo) {
+    const file = memoryFiles.find(f => f.officeNo === officeNo);
+    if (!file) return;
+    file.isPinned = !file.isPinned;
+    saveLocalFiles(memoryFiles);
+    renderDashboard();
+
+    if (GOOGLE_SHEET_API_URL && GOOGLE_SHEET_API_URL !== "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE") {
+      fetch(GOOGLE_SHEET_API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "update", data: file })
+      });
+    }
+  }
+
+  function viewAttachment(officeNo) {
+    const file = memoryFiles.find(f => f.officeNo === officeNo);
+    if (!file || !file.deoAttachment) return;
+    const win = window.open();
+    win.document.write(`<iframe src="${file.deoAttachment}" frameborder="0" style="border:0; top:0px; left:0px; bottom:0px; right:0px; width:100%; height:100%;" allowfullscreen></iframe>`);
+  }
+
+  function openStatusModal(officeNo) {
+    const file = memoryFiles.find(f => f.officeNo === officeNo);
+    if (!file) return;
+
+    document.getElementById('modalOfficeNo').value = officeNo;
+    document.getElementById('modalCurrentWith').value = file.currentWith;
+    document.getElementById('modalStatus').value = file.status;
+    document.getElementById('modalDocketDate').value = file.docketDate || '';
+    document.getElementById('modalStickyNote').value = file.stickyNote || '';
+    document.getElementById('modalRemark').value = '';
+    
+    document.getElementById('deoActionContainer').style.display = 'none';
+    document.getElementById('modalNeedNextAction').value = 'இல்லை';
+    document.getElementById('nextOfficeContainer').style.display = 'none';
+    document.getElementById('modalDeoAttachment').value = '';
+
+    checkDeoSelection();
+    document.getElementById('statusModal').style.display = 'flex';
+  }
+
+  function closeStatusModal() { document.getElementById('statusModal').style.display = 'none'; }
+
+  function checkDeoSelection() {
+    const officer = document.getElementById('modalCurrentWith').value;
+    const status = document.getElementById('modalStatus').value;
+    const isDeoCompleted = officer.includes('DEO') && status === 'முடிவுற்றது';
+    document.getElementById('deoActionContainer').style.display = isDeoCompleted ? 'block' : 'none';
+  }
+
+  function toggleNextActionOffice(val) {
+    document.getElementById('nextOfficeContainer').style.display = val === 'ஆம்' ? 'block' : 'none';
+  }
+
+  function saveStatusUpdate() {
+    const officeNo = document.getElementById('modalOfficeNo').value;
+    const file = memoryFiles.find(f => f.officeNo === officeNo);
+    if (!file) return;
+
+    const newOfficer = document.getElementById('modalCurrentWith').value;
+    const newStatus = document.getElementById('modalStatus').value;
+    const docketDate = document.getElementById('modalDocketDate').value;
+    const stickyNote = document.getElementById('modalStickyNote').value.trim();
+    let remark = document.getElementById('modalRemark').value.trim() || "நிலை புதுப்பிக்கப்பட்டது.";
+
+    let nextOffice = null;
+    if (newOfficer.includes('DEO') && newStatus === 'முடிவுற்றது') {
+      const needAction = document.getElementById('modalNeedNextAction').value;
+      if (needAction === 'ஆம்') {
+        nextOffice = document.getElementById('modalNextOffice').value;
+        remark += ` [மேல் நடவடிக்கைக்காக அனுப்பப்பட்ட இடம்: ${nextOffice}]`;
+      }
+    }
+
+    const fileInput = document.getElementById('modalDeoAttachment');
+    if (fileInput && fileInput.files.length > 0) {
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        completeSaveStatus(officeNo, newOfficer, newStatus, remark, nextOffice, event.target.result, docketDate, stickyNote);
+      };
+      reader.readAsDataURL(fileInput.files[0]);
+    } else {
+      completeSaveStatus(officeNo, newOfficer, newStatus, remark, nextOffice, file.deoAttachment, docketDate, stickyNote);
+    }
+  }
+
+  async function completeSaveStatus(officeNo, newOfficer, newStatus, remark, nextOffice, attachmentData, docketDate, stickyNote) {
+    const file = memoryFiles.find(f => f.officeNo === officeNo);
+    if (!file) return;
+
+    const nowTimeStr = new Date().toLocaleTimeString('ta-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const nowDateStr = formatTamilDate(new Date().toISOString().slice(0,10));
+
+    file.currentWith = newOfficer;
+    file.status = newStatus;
+    file.nextOffice = nextOffice;
+    file.deoAttachment = attachmentData;
+    file.docketDate = docketDate;
+    file.stickyNote = stickyNote;
+
+    if (!file.history) file.history = [];
+    file.history.push({
+      stage: `${newOfficer} (${newStatus})${nextOffice ? ' ➡ ' + nextOffice : ''}`,
+      date: `${nowDateStr} ${nowTimeStr}`,
+      officer: newOfficer,
+      remark: remark
+    });
+
+    saveLocalFiles(memoryFiles);
+
+    if (GOOGLE_SHEET_API_URL && GOOGLE_SHEET_API_URL !== "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE") {
+      try {
+        await fetch(GOOGLE_SHEET_API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "update", data: file })
+        });
+      } catch (err) {}
+    }
+
+    closeStatusModal();
+    renderDashboard();
+    updateCharts();
+    checkDocketAlerts();
+    triggerNotification(file, remark);
+  }
+
+  function triggerNotification(file, remark) {
+    const contacts = getContacts();
+    const sc = contacts[file.schoolId] || { jaPhone: "", hmPhone: "" };
+    
+    const messageText = `*மாவட்டக் கல்வி அலுவலகம் (இடைநிலை) ஈரோடு*\n*பிரிவு: அ2 (உதவியாளர்: து.சதீஷ்குமார்)*\n\n📌 *கோப்பு நிலை அறிக்கை*\n🏫 *பள்ளி:* ${SCHOOL_NAMES[file.schoolId] || 'இதர பள்ளி'}\n📄 *பள்ளி பதிவேடு எண்:* ${file.schoolRegNo}\n📑 *அலுவலக கோப்பு எண்:* ${file.officeNo}\n📂 *மனு வகை:* ${file.category || 'Common'}\n🚨 *முன்னுரிமை:* ${file.priority}\n📝 *கோரிக்கை:* ${file.subject}\n\n👤 *கோப்பு உள்ள இடம்:* ${file.currentWith}\n📊 *தற்போதைய நிலை:* ${file.status}${file.nextOffice ? '\n➡ *மேல் நடவடிக்கை:* ' + file.nextOffice : ''}\n💬 *குறிப்பு:* ${remark}\n\n_தகவலுக்காக அனுப்பப்படுகிறது._`;
+
+    const encodedMsg = encodeURIComponent(messageText);
+    const btnJA = document.getElementById('btnSendWhatsappJA');
+    const btnHM = document.getElementById('btnSendWhatsappHM');
+    if(btnJA) btnJA.href = sc.jaPhone ? `https://wa.me/${sc.jaPhone}?text=${encodedMsg}` : `https://wa.me/?text=${encodedMsg}`;
+    if(btnHM) btnHM.href = sc.hmPhone ? `https://wa.me/${sc.hmPhone}?text=${encodedMsg}` : `https://wa.me/?text=${encodedMsg}`;
+
+    document.getElementById('notifyModal').style.display = 'flex';
+  }
+
+  function closeNotifyModal() { document.getElementById('notifyModal').style.display = 'none'; }
+
+  function toggleDocketCalendar() {
+    const sec = document.getElementById('docketCalendarSection');
+    sec.style.display = sec.style.display === 'none' ? 'block' : 'none';
+    if (sec.style.display === 'block') checkDocketAlerts();
+  }
+
+  function checkDocketAlerts() {
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const container = document.getElementById('docketReminderList');
+    container.innerHTML = '';
+
+    const dueDocketFiles = memoryFiles.filter(f => f.docketDate && f.docketDate <= todayStr && f.status !== 'முடிவுற்றது');
+
+    if (dueDocketFiles.length === 0) {
+      container.innerHTML = `<p style="color:#16a34a; font-weight:bold; grid-column:1/-1;">இன்று மறுபரிசீலனைக்குக் குறித்த கோப்புகள் எதுவும் நிலுவையில் இல்லை.</p>`;
+      return;
+    }
+
+    dueDocketFiles.forEach(f => {
+      container.innerHTML += `
+        <div style="background:white; border:1px solid #fde68a; padding:10px; border-radius:8px; box-shadow:0 2px 4px rgba(0,0,0,0.03);">
+          <b>${f.officeNo}</b> - ${SCHOOL_NAMES[f.schoolId] || 'Others'}<br>
+          <small style="color:#b45309; font-weight:bold;">மறுபார்வை தேதி: ${formatTamilDate(f.docketDate)}</small>
+          <p style="margin:4px 0 0 0; font-size:0.84rem; color:#475569;">${f.subject}</p>
+        </div>
+      `;
+    });
+  }
+
+  // 1. கோப்பு அட்டைக்கான லேபிள் ஸ்டிக்கர் அச்சு (2x4 Inch)
+  function printDocketSticker(officeNo) {
+    const file = memoryFiles.find(f => f.officeNo === officeNo);
+    if (!file) return;
+
+    const formattedDate = formatTamilDate(file.officeDate);
+    const qrText = encodeURIComponent(`DEO Erode (A2 Section)\nFile: ${file.officeNo}\nDate: ${formattedDate}\nSchool: ${SCHOOL_NAMES[file.schoolId] || 'Others'}\nSubject: ${file.subject}\nRack: ${file.rackLocation || 'A2 Rack'}`);
+    const qrImgSrc = `https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=${qrText}`;
+
+    const iframe = document.getElementById('pdfPrintIframe');
+    const doc = iframe.contentWindow.document;
+    doc.open();
+    doc.write(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Sticker_${file.officeNo}</title>
+        <style>
+          @page { size: 100mm 60mm; margin: 2mm; }
+          body { font-family: 'Mukta Malar', 'Segoe UI', Arial, sans-serif; color: #000; margin: 0; padding: 4px; }
+          .sticker-box { border: 2px solid #000; border-radius: 6px; padding: 6px; display: flex; justify-content: space-between; align-items: center; box-sizing: border-box; height: 54mm; }
+        </style>
+      </head>
+      <body>
+        <div class="sticker-box">
+          <div style="width: 70%;">
+            <p style="margin:0; font-size: 0.76rem; font-weight: 800; color: #0c4a6e;">மாவட்டக் கல்வி அலுவலகம் (இடைநிலை), ஈரோடு</p>
+            <p style="margin:1px 0 3px 0; font-size: 0.7rem; font-weight: bold; color: #475569;">பிரிவு : அ2 &nbsp;|&nbsp; உதவியாளர்: து.சதீஷ்குமார்</p>
+            <p style="margin:2px 0; font-size: 0.92rem; font-weight: 800;">கோப்பு எண்: ${file.officeNo}</p>
+            <p style="margin:2px 0; font-size: 0.74rem;"><b>நாள்:</b> ${formattedDate} &nbsp;|&nbsp; <b>அலமாரி:</b> ${file.rackLocation || 'A2 Rack'}</p>
+            <p style="margin:2px 0; font-size: 0.72rem; font-weight: bold;">${SCHOOL_NAMES[file.schoolId] || 'Others'}</p>
+            <p style="margin:2px 0; font-size: 0.7rem;"><b>மனு:</b> ${file.category} | ${file.priority}</p>
+            <p style="margin:2px 0; font-size: 0.68rem; line-height:1.2;"><b>பொருள்:</b> ${file.subject.slice(0, 42)}...</p>
+          </div>
+          <div style="width: 27%; text-align: center;">
+            <img src="${qrImgSrc}" width="65" height="65" style="border: 1px solid #333; padding: 1px;" alt="QR">
+            <p style="font-size: 0.55rem; margin: 2px 0 0 0; font-weight: bold;">SCAN TO TRACK</p>
+          </div>
+        </div>
+      </body>
+      </html>
+    `);
+    doc.close();
+
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    }, 250);
+  }
+
+  // 2. பொறுப்பு ஒப்படைப்புப் படிவம் (Charge Handover Slip)
+  function generateHandoverSlip() {
+    const pendingFiles = memoryFiles.filter(f => f.status !== 'முடிவுற்றது');
+    let rows = '';
+
+    pendingFiles.forEach((f, i) => {
+      rows += `
+        <tr>
+          <td style="border: 1px solid #000; padding: 4px; text-align: center;">${i + 1}</td>
+          <td style="border: 1px solid #000; padding: 4px; font-weight: bold;">${f.officeNo}<br><small>${formatTamilDate(f.officeDate)}</small></td>
+          <td style="border: 1px solid #000; padding: 4px;">${SCHOOL_NAMES[f.schoolId] || 'Others'}</td>
+          <td style="border: 1px solid #000; padding: 4px;">${f.category}</td>
+          <td style="border: 1px solid #000; padding: 4px;">${f.subject}</td>
+          <td style="border: 1px solid #000; padding: 4px;">${f.rackLocation || 'A2'}</td>
+          <td style="border: 1px solid #000; padding: 4px; font-weight: bold;">${f.currentWith}</td>
+        </tr>
+      `;
+    });
+
+    const iframe = document.getElementById('pdfPrintIframe');
+    const doc = iframe.contentWindow.document;
+    doc.open();
+    doc.write(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Handover_Slip</title>
+        <style>
+          @page { size: A4 portrait; margin: 10mm; }
+          body { font-family: 'Segoe UI', Arial, sans-serif; color: #000; margin: 0; padding: 10px; }
+          table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+        </style>
+      </head>
+      <body>
+        <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 12px;">
+          <h2 style="margin:0; font-size: 1.2rem;">மாவட்டக் கல்வி அலுவலகம் (இடைநிலை), ஈரோடு</h2>
+          <h3 style="margin:3px 0 0 0; text-decoration: underline;">பிரிவு: அ2 - கோப்புகள் பொறுப்பு ஒப்படைப்புப் பதிவேடு (Charge Handover Slip)</h3>
+          <p style="margin:3px 0 0 0; font-size: 0.85rem;">ஒப்படைக்கும் நாள்: ${formatTamilDate(new Date().toISOString().slice(0,10))}</p>
+        </div>
+        <p>இவ்வலுவலக அ2 பிரிவில் தற்போது நிலுவையில் உள்ள பின்வரும் <b>${pendingFiles.length}</b> கோப்புகளின் விபரம் மற்றும் ஆவணங்கள் முழுமையாக மாற்றுப் பணியாளரிடம் ஒப்படைக்கப்படுகிறது:</p>
+        <table>
+          <thead>
+            <tr style="background:#e2e8f0;">
+              <th style="border: 1px solid #000; padding: 5px; width: 30px;">வ.எண்</th>
+              <th style="border: 1px solid #000; padding: 5px; width: 110px;">அலுவலக எண் & தேதி</th>
+              <th style="border: 1px solid #000; padding: 5px; width: 140px;">பள்ளியின் பெயர்</th>
+              <th style="border: 1px solid #000; padding: 5px; width: 70px;">வகை</th>
+              <th style="border: 1px solid #000; padding: 5px;">பொருள்</th>
+              <th style="border: 1px solid #000; padding: 5px; width: 60px;">Rack</th>
+              <th style="border: 1px solid #000; padding: 5px; width: 100px;">யாரிடம் நிலுவை</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div style="margin-top: 50px; display: flex; justify-content: space-between; font-weight: bold; font-size: 0.85rem;">
+          <div><p>ஒப்படைப்பவர் கையொப்பம்<br><span style="font-weight:normal;">து.சதீஷ்குமார், உதவியாளர் (அ2)</span></p></div>
+          <div><p>பெற்றுக்கொள்பவர் கையொப்பம்<br><span style="font-weight:normal;">மாற்றுப் பொறுப்பு உதவியாளர்</span></p></div>
+          <div><p>கண்காணிப்பாளர் / PA</p></div>
+        </div>
+      </body>
+      </html>
+    `);
+    doc.close();
+
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    }, 250);
+  }
+
+  // 3. MS Word (.doc) Note Sheet
+  function downloadWordNoteSheet(officeNo) {
+    const file = memoryFiles.find(f => f.officeNo === officeNo);
+    if (!file) return;
+
+    const htmlContent = `
+      <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+      <head>
+        <meta charset='utf-8'>
+        <title>NoteSheet_${file.officeNo}</title>
+        <style>
+          body { font-family: 'Arial Unicode MS', 'Latha', 'Mukta Malar', 'Segoe UI', Arial, sans-serif; font-size: 12pt; line-height: 1.6; }
+          .title { text-align: center; font-weight: bold; font-size: 15pt; text-decoration: underline; margin-bottom: 15px; }
+          .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+          .meta-table td { padding: 4px; vertical-align: top; }
+        </style>
+      </head>
+      <body>
+        <div class="title">மாவட்டக் கல்வி அலுவலகம் (இடைநிலை), ஈரோடு</div>
+        <p style="text-align: center; font-weight: bold; margin-top: -10px;">அலுவலகக் குறிப்பு வரைவு (Note File - பிரிவு: அ2)</p>
+        
+        <table class="meta-table">
+          <tr>
+            <td style="width: 50%;"><b>கோப்பு எண்:</b> ${file.officeNo}</td>
+            <td style="width: 50%; text-align: right;"><b>நாள்:</b> ${formatTamilDate(file.officeDate)}</td>
+          </tr>
+          <tr>
+            <td colspan="2"><b>பள்ளி / அலுவலகம்:</b> ${SCHOOL_NAMES[file.schoolId] || 'இதர பள்ளி'}</td>
+          </tr>
+          <tr>
+            <td colspan="2"><b>பொருள்:</b> பள்ளிக் கல்வி - ${file.category} - (${file.subject}) - ஆணை வழங்குதல் சார்ந்து.</td>
+          </tr>
+          <tr>
+            <td colspan="2"><b>பார்வை:</b><br>
+              1. பள்ளி கடித ந.க.எண்: ${file.schoolRegNo}, நாள்: ${formatTamilDate(file.officeDate)}<br>
+              ${file.prevRefNo ? '2. முந்தைய அலுவலகக் கோப்பு ந.க.எண்: ' + file.prevRefNo + '<br>' : ''}
+              ${file.tapalNo ? '3. தபால் உள்வரும் எண்: ' + file.tapalNo : ''}
+            </td>
+          </tr>
+        </table>
+        
+        <hr style="border: 1px solid #000; margin: 15px 0;" />
+        
+        <p style="text-indent: 40px; text-align: justify;">
+          பார்வையில் கண்டுள்ள கடிதத்தில், ${SCHOOL_NAMES[file.schoolId] || 'பள்ளி'} தலைமையாசிரியரால் சமர்ப்பிக்கப்பட்டுள்ள கோரிக்கையானது இப்பிரிவின் விரிவான பரிசீலனைக்கு வைக்கப்படுகிறது.
+        </p>
+        
+        <p style="text-indent: 40px; text-align: justify;">
+          இக்கோரிக்கையின் விவரங்கள் தமிழ்நாடு பள்ளிக் கல்வித்துறை விதிகளின்படியும், தொடர்புடைய அரசாணைகளின்படியும் விரிவாகப் பரிசீலிக்கப்பட்டு உரிய இணைப்புகள் சரிபார்க்கப்பட்டது.
+        </p>
+        
+        <p style="text-indent: 40px; text-align: justify;">
+          எனவே, விதிகளின்படி இவ்வலுவலகத்தின் மூலம் உரிய அனுமதி / ஆணை வழங்கலாம் எனப் பணிவுடன் முன்வைக்கப்படுகிறது.
+        </p>
+        
+        <br><br><br>
+        
+        <table style="width: 100%; border: none; margin-top: 50px;">
+          <tr>
+            <td style="text-align: left;"><b>உதவியாளர் (அ2 பிரிவு)</b><br>(து.சதீஷ்குமார்)</td>
+            <td style="text-align: center;"><b>கண்காணிப்பாளர்</b></td>
+            <td style="text-align: center;"><b>நேர்முக உதவியாளர் (PA)</b></td>
+            <td style="text-align: right;"><b>மாவட்டக் கல்வி அலுவலர் (DEO)</b></td>
+          </tr>
+        </table>
+      </body>
+      </html>
+    `;
+
+    const blob = new Blob(['\ufeff' + htmlContent], { type: 'application/msword' });
+    const url = URL.createObjectURL(blob);
+    const downloadLink = document.createElement('a');
+    downloadLink.href = url;
+    downloadLink.download = `NoteSheet_${file.officeNo.replace(/[\/\\]/g, '_')}.doc`;
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    document.body.removeChild(downloadLink);
+    URL.revokeObjectURL(url);
+  }
+
+  // 4. MS Word (.doc) Return Memo
+  function downloadWordReturnMemo(officeNo) {
+    const file = memoryFiles.find(f => f.officeNo === officeNo);
+    if (!file) return;
+
+    const htmlContent = `
+      <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+      <head>
+        <meta charset='utf-8'>
+        <title>ReturnMemo_${file.officeNo}</title>
+        <style>
+          body { font-family: 'Arial Unicode MS', 'Latha', 'Mukta Malar', 'Segoe UI', Arial, sans-serif; font-size: 12pt; line-height: 1.6; }
+          .title { text-align: center; font-weight: bold; font-size: 14pt; margin-bottom: 5px; }
+          .subtitle { text-align: center; font-weight: bold; font-size: 12pt; text-decoration: underline; margin-bottom: 15px; color: #b91c1c; }
+          .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+          .meta-table td { padding: 4px; vertical-align: top; }
+        </style>
+      </head>
+      <body>
+        <div class="title">மாவட்டக் கல்வி அலுவலர் (இடைநிலை) அவர்களின் செயல்முறைகள், ஈரோடு</div>
+        <p style="text-align: center; margin: 0; font-weight: bold;">முன்னிலை: மாவட்டக் கல்வி அலுவலர் (இடைநிலை), ஈரோடு</p>
+        <div class="subtitle">கோப்பு குறைபாடு / திருப்பிக் குறிப்பாணை (Return Endorsement)</div>
+        
+        <table class="meta-table">
+          <tr>
+            <td style="width: 50%;"><b>ந.க.எண்:</b> ${file.officeNo}</td>
+            <td style="width: 50%; text-align: right;"><b>நாள்:</b> ${formatTamilDate(new Date().toISOString().slice(0,10))}</td>
+          </tr>
+          <tr>
+            <td colspan="2"><b>பெறுநர்:</b> தலைமையாசிரியர், ${SCHOOL_NAMES[file.schoolId] || 'இதர பள்ளி'}</td>
+          </tr>
+          <tr>
+            <td colspan="2"><b>பொருள்:</b> பள்ளிக் கல்வி - கோரிக்கை மனு குறைபாடுகள் நிவர்த்தி செய்ய திருப்பி அனுப்புதல் - சார்ந்து.</td>
+          </tr>
+          <tr>
+            <td colspan="2"><b>பார்வை:</b> தங்கள் பள்ளி கடித ந.க.எண்: ${file.schoolRegNo}, நாள்: ${formatTamilDate(file.officeDate)}</td>
+          </tr>
+        </table>
+        
+        <hr style="border: 1px solid #000; margin: 15px 0;" />
+        
+        <p style="text-indent: 40px; text-align: justify;">
+          பார்வையில் கண்ட கடிதத்துடன் பெறப்பட்ட ${file.category} - (${file.subject}) தொடர்பான கோரிக்கையில் பின்வரும் குறைபாடுகள் உள்ளதால், கோப்பு இதனுடன் திருப்பி அனுப்பப்படுகிறது:
+        </p>
+        
+        <div style="background-color: #fef2f2; border: 1px solid #f87171; padding: 12px; margin: 15px 0;">
+          <p style="margin: 0; font-weight: bold; color: #991b1b;">
+            1. பணிப்பதிவேடு (Service Book) உரிய பதிவுகளுடன் இணைக்கப்பட வேண்டும்.<br>
+            2. தணிக்கைத் தடை ஏதுமில்லை என்பதற்கான சான்று மற்றும் முந்தைய ஆணை நகல் விடுபட்டுள்ளது.
+          </p>
+        </div>
+        
+        <p style="text-indent: 40px; text-align: justify;">
+          எனவே, மேற்குறிப்பிட்ட குறைபாடுகளை முழுமையாக நிவர்த்தி செய்து, உரிய ஆவணங்களுடன் மீண்டும் இவ்வலுவலகத்திற்கு 7 நாட்களுக்குள் சமர்ப்பிக்குமாறு தெரிவிக்கப்படுகிறது.
+        </p>
+        
+        <br><br><br>
+        
+        <table style="width: 100%; border: none; margin-top: 40px;">
+          <tr>
+            <td style="width: 50%;"></td>
+            <td style="width: 50%; text-align: center;">
+              <b>மாவட்டக் கல்வி அலுவலர் (இடைநிலை)</b><br>
+              ஈரோடு
+            </td>
+          </tr>
+        </table>
+      </body>
+      </html>
+    `;
+
+    const blob = new Blob(['\ufeff' + htmlContent], { type: 'application/msword' });
+    const url = URL.createObjectURL(blob);
+    const downloadLink = document.createElement('a');
+    downloadLink.href = url;
+    downloadLink.download = `ReturnMemo_${file.officeNo.replace(/[\/\\]/g, '_')}.doc`;
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    document.body.removeChild(downloadLink);
+    URL.revokeObjectURL(url);
+  }
+
+  // 5. வரலாறு A4 PDF / அச்சு
+  function generateHistoryPDF(officeNo) {
+    const file = memoryFiles.find(f => f.officeNo === officeNo);
+    if (!file) return;
+
+    let historyRows = '';
+    (file.history || []).forEach((h, index) => {
+      historyRows += `
+        <tr style="border-bottom: 1px solid #cbd5e1;">
+          <td style="padding: 7px; text-align: center; font-weight: bold; width: 30px; border: 1px solid #cbd5e1; font-size: 0.78rem;">${index + 1}</td>
+          <td style="padding: 7px; width: 140px; border: 1px solid #cbd5e1; font-size: 0.76rem;">${h.date}</td>
+          <td style="padding: 7px; width: 165px; border: 1px solid #cbd5e1; font-weight: bold; color: #0c4a6e; font-size: 0.8rem;">${h.stage}</td>
+          <td style="padding: 7px; border: 1px solid #cbd5e1; font-size: 0.78rem; color: #334155;">${h.remark}</td>
+        </tr>
+      `;
+    });
+
+    const formattedDate = formatTamilDate(file.officeDate);
+    const qrText = encodeURIComponent(`DEO Erode (A2 Section)\nOffice No: ${file.officeNo}\nSchool Reg: ${file.schoolRegNo}\nCategory: ${file.category || 'Common'}\nSchool: ${SCHOOL_NAMES[file.schoolId] || 'Others'}\nCurrent: ${file.currentWith}\nStatus: ${file.status}`);
+    const qrImgSrc = `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${qrText}`;
+
+    const iframe = document.getElementById('pdfPrintIframe');
+    const doc = iframe.contentWindow.document;
+    doc.open();
+    doc.write(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>History_${file.officeNo.replace(/[\/\\]/g, '_')}</title>
+        <style>
+          @page { size: A4 portrait; margin: 8mm; }
+          body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; padding: 15px; position: relative; }
+          table { width: 100%; border-collapse: collapse; }
+          .watermark { position: fixed; top: 38%; left: 10%; font-size: 3.5rem; color: rgba(12, 74, 110, 0.04); transform: rotate(-35deg); font-weight: 800; pointer-events: none; z-index: -1; }
+          .digital-seal { border: 2px dashed #0c4a6e; border-radius: 50%; width: 85px; height: 85px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: 800; color: #0c4a6e; text-align: center; margin: 0 auto; }
+        </style>
+      </head>
+      <body>
+        <div class="watermark">DEO ERODE A2 SECTION</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0c4a6e; padding-bottom: 8px; margin-bottom: 12px;">
+          <div style="width: 80%;">
+            <h2 style="margin: 0; color: #0c4a6e; font-size: 1.25rem;">மாவட்டக் கல்வி அலுவலகம் (இடைநிலை) ஈரோடு</h2>
+            <p style="margin: 3px 0 0 0; font-size: 0.9rem; font-weight: bold; color: #475569;">பிரிவு: அ2 &nbsp;|&nbsp; உதவியாளர்: து.சதீஷ்குமார்</p>
+            <h3 style="margin: 4px 0 0 0; font-size: 0.95rem; text-decoration: underline; color: #0f172a;">கோப்பு முழு நகர்வு வரலாற்று அறிக்கை (Movement History Report)</h3>
+          </div>
+          <div style="width: 18%; text-align: right;">
+            <img src="${qrImgSrc}" width="70" height="70" style="border: 1px solid #999; padding: 2px;" alt="QR Code">
+            <p style="font-size: 0.62rem; margin: 2px 0 0 0; color: #555; text-align: center;">Scan to Track</p>
+          </div>
+        </div>
+
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; background: #f8fafc; border: 1px solid #cbd5e1; font-size: 0.82rem;">
+          <tr>
+            <td style="padding: 6px 8px; width: 25%; font-weight: bold; border: 1px solid #cbd5e1;">அலுவலக கோப்பு எண்:</td>
+            <td style="padding: 6px 8px; width: 25%; font-weight: bold; color: #0c4a6e; border: 1px solid #cbd5e1;">${file.officeNo}</td>
+            <td style="padding: 6px 8px; width: 25%; font-weight: bold; border: 1px solid #cbd5e1;">பெறப்பட்ட தேதி:</td>
+            <td style="padding: 6px 8px; width: 25%; border: 1px solid #cbd5e1;">${formattedDate}</td>
+          </tr>
+          <tr>
+            <td style="padding: 6px 8px; font-weight: bold; border: 1px solid #cbd5e1;">பள்ளியின் பெயர்:</td>
+            <td style="padding: 6px 8px; font-weight: bold; border: 1px solid #cbd5e1;" colspan="3">${SCHOOL_NAMES[file.schoolId] || 'Others'}</td>
+          </tr>
+          <tr>
+            <td style="padding: 6px 8px; font-weight: bold; border: 1px solid #cbd5e1;">பள்ளி பதிவேடு எண்:</td>
+            <td style="padding: 6px 8px; border: 1px solid #cbd5e1;">${file.schoolRegNo} ${file.prevRefNo ? '(முந்தைய: ' + file.prevRefNo + ')' : ''}</td>
+            <td style="padding: 6px 8px; font-weight: bold; border: 1px solid #cbd5e1;">மனு வகை / முன்னுரிமை:</td>
+            <td style="padding: 6px 8px; font-weight: bold; border: 1px solid #cbd5e1;">${file.category || 'Common'} | ${file.priority}</td>
+          </tr>
+          <tr>
+            <td style="padding: 6px 8px; font-weight: bold; border: 1px solid #cbd5e1;">கோரிக்கை விவரம்:</td>
+            <td style="padding: 6px 8px; border: 1px solid #cbd5e1;" colspan="3">${file.subject}</td>
+          </tr>
+          <tr>
+            <td style="padding: 6px 8px; font-weight: bold; border: 1px solid #cbd5e1;">தற்போது உள்ள இடம்:</td>
+            <td style="padding: 6px 8px; font-weight: bold; color: #0284c7; border: 1px solid #cbd5e1;" colspan="3">${file.currentWith} (நிலை: ${file.status} | அலமாரி: ${file.rackLocation || 'A2 Rack'})${file.nextOffice ? ' ➡ மேல் நடவடிக்கை: ' + file.nextOffice : ''}</td>
+          </tr>
+        </table>
+
+        <h4 style="margin: 8px 0 5px 0; color: #0c4a6e; font-size: 0.88rem;">அலுவலக நடவடிக்கை மற்றும் நகர்வு வரிசை:</h4>
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 25px;">
+          <thead>
+            <tr style="background: #e2e8f0; color: #1e293b; font-size: 0.78rem;">
+              <th style="padding: 7px; border: 1px solid #cbd5e1; width: 30px;">வ.எண்</th>
+              <th style="padding: 7px; border: 1px solid #cbd5e1; width: 140px; text-align: left;">தேதி & நேரம் (Audit Log)</th>
+              <th style="padding: 7px; border: 1px solid #cbd5e1; width: 165px; text-align: left;">கோப்பு நகர்வு நிலை</th>
+              <th style="padding: 7px; border: 1px solid #cbd5e1; text-align: left;">அதிகாரியின் குறிப்பு</th>
+            </tr>
+          </thead>
+          <tbody>${historyRows}</tbody>
+        </table>
+
+        <div style="margin-top: 30px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: bold;">
+          <div style="text-align: center;"><p style="margin:0;">உதவியாளர் கையொப்பம்<br><span style="font-size: 0.75rem; font-weight: normal;">(பிரிவு: அ2)</span></p></div>
+          <div class="digital-seal">★ VERIFIED ★<br>DEO ERODE<br>SECTION A2</div>
+          <div style="text-align: center;"><p style="margin:0;">கண்காணிப்பாளர் / PA<br><span style="font-size: 0.75rem; font-weight: normal;">மாவட்டக் கல்வி அலுவலகம், ஈரோடு</span></p></div>
+        </div>
+      </body>
+      </html>
+    `);
+    doc.close();
+
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    }, 250);
+  }
+
+  // 6. ரசீது A4 PDF / அச்சு
+  function generateReceiptPDF(officeNo) {
+    const file = memoryFiles.find(f => f.officeNo === officeNo);
+    if (!file) return;
+
+    const formattedDate = formatTamilDate(file.officeDate);
+    const qrText = encodeURIComponent(`DEO Erode - A2 Section\nOffice No: ${file.officeNo}\nCategory: ${file.category || 'Common'}\nSchool: ${SCHOOL_NAMES[file.schoolId] || 'Others'}\nPending With: ${file.currentWith}\nStatus: ${file.status}`);
+    const qrImgSrc = `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${qrText}`;
+
+    const iframe = document.getElementById('pdfPrintIframe');
+    const doc = iframe.contentWindow.document;
+    doc.open();
+    doc.write(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Receipt_${file.officeNo.replace(/[\/\\]/g, '_')}</title>
+        <style>
+          @page { size: A4 portrait; margin: 10mm; }
+          body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; padding: 20px; }
+          table { width: 100%; border-collapse: collapse; }
+          .digital-seal { border: 2px dashed #0c4a6e; border-radius: 50%; width: 75px; height: 75px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.55rem; font-weight: 800; color: #0c4a6e; text-align: center; }
+        </style>
+      </head>
+      <body>
+        <div style="padding: 22px; border: 2px solid #000; max-width: 680px; margin: 0 auto; box-sizing: border-box;">
+          <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 14px;">
+            <h2 style="margin:0; font-size:1.3rem;">மாவட்டக் கல்வி அலுவலகம் (இடைநிலை) ஈரோடு</h2>
+            <p style="margin:3px 0; font-weight:bold; font-size:0.95rem;">பிரிவு : அ2 &nbsp;&nbsp;|&nbsp;&nbsp; உதவியாளர் : து.சதீஷ்குமார்</p>
+            <h3 style="margin:5px 0 0 0; text-decoration: underline; font-size:1rem;">கோரிக்கை மனு ஏற்பு ஒப்புகைச் சீட்டு (Acknowledgement)</h3>
+          </div>
+          
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom: 16px;">
+            <table style="width:72%; border:none;">
+              <tr><td style="border:none; padding:4px 0; width:42%; font-size:0.88rem;"><b>அலுவலக கோப்பு எண்:</b></td><td style="border:none; padding:4px 0; font-size:0.88rem;"><b>${file.officeNo}</b></td></tr>
+              <tr><td style="border:none; padding:4px 0; font-size:0.88rem;"><b>பெறப்பட்ட தேதி:</b></td><td style="border:none; padding:4px 0; font-size:0.88rem;">${formattedDate}</td></tr>
+              <tr><td style="border:none; padding:4px 0; font-size:0.88rem;"><b>பள்ளியின் பெயர்:</b></td><td style="border:none; padding:4px 0; font-size:0.88rem;"><b>${SCHOOL_NAMES[file.schoolId] || 'Others'}</b></td></tr>
+              <tr><td style="border:none; padding:4px 0; font-size:0.88rem;"><b>பள்ளி பதிவேடு எண்:</b></td><td style="border:none; padding:4px 0; font-size:0.88rem;">${file.schoolRegNo} ${file.prevRefNo ? '(முந்தைய: ' + file.prevRefNo + ')' : ''}</td></tr>
+              <tr><td style="border:none; padding:4px 0; font-size:0.88rem;"><b>மனு வகை & முன்னுரிமை:</b></td><td style="border:none; padding:4px 0; font-size:0.88rem;">${file.category || 'Common'} | ${file.priority}</td></tr>
+              <tr><td style="border:none; padding:4px 0; font-size:0.88rem;"><b>கோரிக்கை விவரம்:</b></td><td style="border:none; padding:4px 0; font-size:0.88rem;">${file.subject}</td></tr>
+            </table>
+            <div style="text-align:center; width:25%;">
+              <img src="${qrImgSrc}" width="80" height="80" style="border: 1px solid #999; padding: 2px;" alt="QR Code">
+              <p style="font-size:0.7rem; margin:3px 0 0 0; color:#444;">📱 Scan to Track</p>
+            </div>
+          </div>
+
+          <div style="margin-top: 30px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size:0.85rem;">
+            <span>பெறுபவர் கையொப்பம்</span>
+            <div class="digital-seal">OFFICIAL SEAL<br>DEO ERODE<br>SECTION A2</div>
+            <span>உதவியாளர் (அ2 பிரிவு)</span>
+          </div>
+        </div>
+      </body>
+      </html>
+    `);
+    doc.close();
+
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    }, 250);
+  }
+
+  // 7. மாதாந்திர நிலுவை அறிக்கை (Monthly Arrear Statement)
+  function generateMonthlyArrearReport() {
+    let tableRows = '';
+
+    memoryFiles.forEach((f, index) => {
+      const days = calculateDaysPending(f.officeDate);
+      tableRows += `
+        <tr style="border-bottom: 1px solid #cbd5e1;">
+          <td style="padding: 6px; text-align: center; border: 1px solid #cbd5e1; font-size: 0.75rem;">${index + 1}</td>
+          <td style="padding: 6px; border: 1px solid #cbd5e1; font-size: 0.78rem;"><b>${f.officeNo}</b><br>${formatTamilDate(f.officeDate)}</td>
+          <td style="padding: 6px; border: 1px solid #cbd5e1; font-size: 0.78rem;">${SCHOOL_NAMES[f.schoolId] || 'Others'}</td>
+          <td style="padding: 6px; border: 1px solid #cbd5e1; font-size: 0.78rem;">${f.category || 'Common'}</td>
+          <td style="padding: 6px; border: 1px solid #cbd5e1; font-size: 0.78rem;">${f.subject}</td>
+          <td style="padding: 6px; border: 1px solid #cbd5e1; font-size: 0.78rem; font-weight:bold; color:#0284c7;">${f.currentWith}</td>
+          <td style="padding: 6px; border: 1px solid #cbd5e1; font-size: 0.78rem; text-align:center;"><b>${days}</b></td>
+          <td style="padding: 6px; border: 1px solid #cbd5e1; font-size: 0.78rem; font-weight:bold;">${f.status}</td>
+        </tr>
+      `;
+    });
+
+    const iframe = document.getElementById('pdfPrintIframe');
+    const doc = iframe.contentWindow.document;
+    doc.open();
+    doc.write(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Monthly_Arrear_Statement</title>
+        <style>
+          @page { size: A4 landscape; margin: 8mm; }
+          body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; padding: 10px; }
+          table { width: 100%; border-collapse: collapse; }
+        </style>
+      </head>
+      <body>
+        <div style="text-align: center; border-bottom: 2px solid #0c4a6e; padding-bottom: 6px; margin-bottom: 12px;">
+          <h2 style="margin:0; font-size:1.25rem;">மாவட்டக் கல்வி அலுவலகம் (இடைநிலை), ஈரோடு - பிரிவு: அ2</h2>
+          <h3 style="margin:3px 0 0 0; color:#0c4a6e;">மாதாந்திர ஒருங்கிணைந்த கோப்புகள் மற்றும் நிலுவை அறிக்கை (Consolidated Review Statement)</h3>
+          <small>அறிக்கை நாள்: ${formatTamilDate(new Date().toISOString().slice(0,10))} | உதவியாளர்: து.சதீஷ்குமார்</small>
+        </div>
+        <table>
+          <thead>
+            <tr style="background:#e2e8f0; font-size:0.75rem;">
+              <th style="padding:6px; border:1px solid #cbd5e1; width:30px;">வ.எண்</th>
+              <th style="padding:6px; border:1px solid #cbd5e1; width:120px;">அலுவலக எண் & தேதி</th>
+              <th style="padding:6px; border:1px solid #cbd5e1; width:170px;">பள்ளியின் பெயர்</th>
+              <th style="padding:6px; border:1px solid #cbd5e1; width:90px;">மனு வகை</th>
+              <th style="padding:6px; border:1px solid #cbd5e1;">கோரிக்கை விவரம்</th>
+              <th style="padding:6px; border:1px solid #cbd5e1; width:120px;">யாரிடம் உள்ளது</th>
+              <th style="padding:6px; border:1px solid #cbd5e1; width:50px;">நிலுவை</th>
+              <th style="padding:6px; border:1px solid #cbd5e1; width:90px;">நிலை</th>
+            </tr>
+          </thead>
+          <tbody>${tableRows}</tbody>
+        </table>
+      </body>
+      </html>
+    `);
+    doc.close();
+
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    }, 250);
+  }
+
+  function trackSingleFile() {
+    const schoolRegNo = document.getElementById('trackSchoolRegNo').value.trim();
+    const resultDiv = document.getElementById('trackResult');
+
+    if (!schoolRegNo) {
+      resultDiv.innerHTML = `<p style="color:red; margin-top:10px;">உங்கள் பள்ளி பதிவேடு எண்ணை உள்ளிடவும்!</p>`;
+      return;
+    }
+
+    const file = memoryFiles.find(f => f.schoolRegNo.toLowerCase() === schoolRegNo.toLowerCase() && f.schoolId === currentUser);
+
+    if (!file) {
+      resultDiv.innerHTML = `<p style="color:red; margin-top:10px;">மன்னிக்கவும், இந்த பதிவேடு எண் கொண்ட கோப்பு உங்கள் பள்ளியில் இல்லை.</p>`;
+      return;
+    }
+
+    let badgeClass = file.status === 'முடிவுற்றது' ? 'badge-completed' : 'badge-pending';
+    const stages = ["நிர்வாகி (Admin)", "கண்காணிப்பாளர்", "நேர்முக உதவியாளர் (PA)", "மாவட்டக் கல்வி அலுவலர் (DEO)"];
+    let currentIndex = stages.findIndex(s => file.currentWith.includes(s.split(' ')[0]));
+    if(file.status === 'முடிவுற்றது') currentIndex = 4;
+
+    resultDiv.innerHTML = `
+      <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:16px; margin-top:14px;">
+        <h4 style="margin:0 0 6px 0; color:#0c4a6e;">பள்ளி பதிவேடு எண்: ${file.schoolRegNo} (அலுவலக எண்: ${file.officeNo})</h4>
+        <p style="margin:3px 0;"><b>மனு வகை:</b> <span class="badge-cat">${file.category || 'Common'}</span> | <b>முன்னுரிமை:</b> ${file.priority}</p>
+        <p style="margin:3px 0;"><b>கோரிக்கை பொருள்:</b> ${file.subject}</p>
+        ${file.prevRefNo ? `<p style="margin:3px 0; color:#64748b;"><b>முந்தைய கோப்பு ந.க. எண்:</b> ${file.prevRefNo}</p>` : ''}
+        
+        <div class="step-tracker" style="display:flex; justify-content:space-between; margin:15px 0;">
+          <div style="text-align:center;"><b>1. நிர்வாகி</b><br>${currentIndex >= 0 ? '✅' : '⚪'}</div>
+          <div style="text-align:center;"><b>2. கண்காணிப்பாளர்</b><br>${currentIndex >= 1 ? '✅' : '⚪'}</div>
+          <div style="text-align:center;"><b>3. PA</b><br>${currentIndex >= 2 ? '✅' : '⚪'}</div>
+          <div style="text-align:center;"><b>4. DEO</b><br>${currentIndex >= 3 ? '✅' : '⚪'}</div>
+        </div>
+
+        <p style="margin:6px 0 3px 0;"><b>கோப்பு தற்போது யாரிடம் உள்ளது:</b> <span style="color:#0284c7; font-weight:bold;">${file.currentWith}</span></p>
+        <p style="margin:3px 0;"><b>தற்போதைய நிலை:</b> <span class="badge ${badgeClass}">${file.status}</span></p>
+        ${file.nextOffice ? `<p style="margin:4px 0; color:#16a34a; font-weight:bold;">➡ மேல் நடவடிக்கைக்காக அனுப்பப்பட்ட இடம்: ${file.nextOffice}</p>` : ''}
+        <div style="margin-top:10px; display:flex; gap:8px;">
+          <button class="btn btn-sm btn-secondary" onclick="generateHistoryPDF('${file.officeNo}')">வரலாறு PDF பதிவிறக்கு</button>
+          ${file.deoAttachment ? `<button class="btn btn-sm btn-secondary" onclick="viewAttachment('${file.officeNo}')">📎 DEO ஆணை பார்க்க</button>` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  function toggleCharts() {
+    const chartSec = document.getElementById('chartsSection');
+    chartSec.style.display = chartSec.style.display === 'none' ? 'block' : 'none';
+    if(chartSec.style.display === 'block') updateCharts();
+  }
+
+  function updateCharts() {
+    const accessibleFiles = currentUser === 'ADMIN' ? memoryFiles : memoryFiles.filter(f => f.schoolId === currentUser);
+
+    const pendingCount = accessibleFiles.filter(f => f.status !== 'முடிவுற்றது').length;
+    const completedCount = accessibleFiles.filter(f => f.status === 'முடிவுற்றது').length;
+
+    const ctxStatus = document.getElementById('statusChart').getContext('2d');
+    if(statusChartInstance) statusChartInstance.destroy();
+    statusChartInstance = new Chart(ctxStatus, {
+      type: 'doughnut',
+      data: {
+        labels: ['நிலுவை (Pending)', 'முடிவுற்றது (Completed)'],
+        datasets: [{
+          data: [pendingCount, completedCount],
+          backgroundColor: ['#f59e0b', '#10b981']
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    const categories = ["ML", "EL", "Surrender", "TPF Part Final", "Retirement Benefits", "Promotion", "Direct Appointment", "Relieving", "Salary", "Court Case", "Meeting Agenda", "Common"];
+    const catCounts = categories.map(cat => accessibleFiles.filter(f => f.category === cat).length);
+
+    const ctxCat = document.getElementById('categoryChart').getContext('2d');
+    if(categoryChartInstance) categoryChartInstance.destroy();
+    categoryChartInstance = new Chart(ctxCat, {
+      type: 'bar',
+      data: {
+        labels: categories,
+        datasets: [{
+          label: 'மனுக்களின் எண்ணிக்கை',
+          data: catCounts,
+          backgroundColor: '#0284c7'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+      }
+    });
+  }
+
+  function exportToExcel() {
+    const isAdmin = currentUser === 'ADMIN';
+    const dataToExport = (isAdmin ? memoryFiles : memoryFiles.filter(f => f.schoolId === currentUser)).map(f => ({
+      "அலுவலக எண்": f.officeNo,
+      "தேதி": formatTamilDate(f.officeDate),
+      "பள்ளி பெயர்": SCHOOL_NAMES[f.schoolId] || 'Others',
+      "பள்ளி பதிவேடு எண்": f.schoolRegNo,
+      "தபால் எண்": f.tapalNo || '-',
+      "அலமாரி இருப்பிடம்": f.rackLocation || 'A2 Rack',
+      "முந்தைய ந.க. எண்": f.prevRefNo || '-',
+      "மனு வகை": f.category || 'Common',
+      "முன்னுரிமை": f.priority,
+      "கோரிக்கை விவரம்": f.subject,
+      "யாரிடம் நிலுவை": f.currentWith,
+      "நிலை": f.status,
+      "மேல் நடவடிக்கை": f.nextOffice || '-',
+      "நிலுவை நாட்கள்": calculateDaysPending(f.officeDate)
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(dataToExport);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "கோப்புகள்_பட்டியல்");
+    XLSX.writeFile(wb, `Office_Files_${new Date().toISOString().slice(0,10)}.xlsx`);
+  }
+
+  function openContactsModal() {
+    loadContactDetails(document.getElementById('contactTargetSchool').value);
+    document.getElementById('contactsModal').style.display = 'flex';
+  }
+  function closeContactsModal() { document.getElementById('contactsModal').style.display = 'none'; }
+  function loadContactDetails(schoolKey) {
+    const contacts = getContacts();
+    const sc = contacts[schoolKey] || { jaPhone: "", hmPhone: "" };
+    document.getElementById('contactJaWhatsappInput').value = sc.jaPhone || "";
+    document.getElementById('contactHmWhatsappInput').value = sc.hmPhone || "";
+  }
+  function saveContactDetails() {
+    const targetSchool = document.getElementById('contactTargetSchool').value;
+    const jaPhone = document.getElementById('contactJaWhatsappInput').value.trim();
+    const hmPhone = document.getElementById('contactHmWhatsappInput').value.trim();
+    const contacts = getContacts();
+    contacts[targetSchool] = { jaPhone, hmPhone };
+    localStorage.setItem('system_contacts_full_v1', JSON.stringify(contacts));
+    alert("பள்ளி JA மற்றும் HM எண்கள் வெற்றிகரமாக சேமிக்கப்பட்டது!");
+    closeContactsModal();
+  }
+
+  function openPwdModal() { document.getElementById('pwdModal').style.display = 'flex'; }
+  function closePwdModal() { document.getElementById('pwdModal').style.display = 'none'; }
+  function saveNewPassword() {
+    const targetUser = document.getElementById('pwdTargetUser').value;
+    const newPwd = document.getElementById('newPwdInput').value.trim();
+    if (!newPwd) { alert("கடவுச்சொல்லை உள்ளிடவும்!"); return; }
+    const passwords = getPasswords();
+    passwords[targetUser] = newPwd;
+    localStorage.setItem('system_passwords_full_v1', JSON.stringify(passwords));
+    alert("கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டது!");
+    document.getElementById('newPwdInput').value = '';
+    closePwdModal();
+  }
+
+  window.onload = function() {
+    displayDailyKural();
+  };
+</script>
+
+</body>
+</html>
